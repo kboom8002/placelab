@@ -1,0 +1,40 @@
+{
+  "method_version": "aray-lens1-v0.1.0",
+  "collector_ua": "JeongdapNoteBot/1.0 (+https://jeongdap.kr/bot; contact@jeongdap.kr)",
+  "target_url": "https://sagye-farm.example/experience/fee",
+  "host": "sagye-farm.example",
+  "collected_at": "2026-11-28T03:00:00Z",
+  "robots_self_allowed": true,
+  "robots_search_index": "undetermined",
+  "robots_user_fetch": "open",
+  "robots_training": "open",
+  "robots_undetermined_reason": null,
+  "sitemap_declared": true,
+  "http_status": 200,
+  "fetch_error": null,
+  "body_sha256": "ac9d93bea7be1554f07a1903a2f781d24a6266201bf3398fe48c8c58344509aa",
+  "body_bytes": 901,
+  "metrics": {
+    "body_text_chars": 194,
+    "title_chars": 22,
+    "img_count": 0,
+    "img_without_alt_count": 0,
+    "script_count": 1,
+    "table_count": 1,
+    "dl_count": 0,
+    "pdf_link_count": 0,
+    "noscript_present": false,
+    "root_container_empty": false,
+    "canonical_present": false
+  },
+  "noindex": false,
+  "jsonld_present": true,
+  "jsonld_valid": true,
+  "jsonld_types": [
+    "Offer",
+    "Product"
+  ],
+  "spa_shell_suspected": "no",
+  "image_dominant_suspected": "no",
+  "jsonld_only_numbers": []
+}

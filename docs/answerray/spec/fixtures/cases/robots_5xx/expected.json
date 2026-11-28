@@ -1,0 +1,58 @@
+{
+  "page_signal": {
+    "method_version": "aray-lens1-v0.1.0",
+    "collector_ua": "JeongdapNoteBot/1.0 (+https://jeongdap.kr/bot; contact@jeongdap.kr)",
+    "target_url": "https://sagye-farm.example/experience/fee",
+    "host": "sagye-farm.example",
+    "collected_at": "2026-11-28T03:00:00Z",
+    "robots_self_allowed": null,
+    "robots_search_index": "undetermined",
+    "robots_user_fetch": "undetermined",
+    "robots_training": "undetermined",
+    "robots_undetermined_reason": "robots_5xx",
+    "sitemap_declared": false,
+    "http_status": null,
+    "fetch_error": "robots_undetermined",
+    "body_sha256": null,
+    "body_bytes": null,
+    "metrics": null,
+    "noindex": null,
+    "jsonld_present": null,
+    "jsonld_valid": null,
+    "jsonld_types": [],
+    "spa_shell_suspected": "unknown",
+    "image_dominant_suspected": "unknown",
+    "jsonld_only_numbers": []
+  },
+  "fact_results": [
+    {
+      "fact_version_id": "fv-fee-v2",
+      "prop_key": "prop-experience-fee",
+      "in_raw_text": "unknown",
+      "in_jsonld": "unknown",
+      "stale_prev_value_present": "unknown",
+      "readable_as_text": "unknown"
+    }
+  ],
+  "cause_signal": {
+    "hasCanonicalWebPage": "unknown",
+    "isCrawlAccessible": "unknown",
+    "crawlBlockReasons": [],
+    "isCapturedInSearchCandidates": "unknown",
+    "isMachineParseableHtmlOrJsonLd": "unknown",
+    "isFreeOfOutdatedConflict": "unknown",
+    "fetchError": "robots_undetermined"
+  },
+  "diagnosis": {
+    "diagnosisStage": "S6_model_internal",
+    "diagnosisBasis": "undetermined",
+    "unknownStages": [
+      "S1_existence",
+      "S2_crawl_access",
+      "S3_indexing_discoverability",
+      "S4_parseability",
+      "S5_conflict_recency"
+    ],
+    "notes": []
+  }
+}

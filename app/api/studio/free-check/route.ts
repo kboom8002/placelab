@@ -1,14 +1,12 @@
 // app/api/studio/free-check/route.ts
-// MAPS 스토어프론트 무료 간극 점검 및 A원칙(이해충돌 방지) 적격성 심사 API
-// 근거: ADR-0026, FR-97, INV-17, MAPS-INV-17
+// MAPS 스토어프론트 무료 점검 API — 적격성 통과 시 요청자 도메인에 렌즈 1 단건 실행 (FR-112, AWP05)
+// 근거: ADR-0026, ADR-0034, ADR-0035, INV-17, ARAY-INV-01 ~ 04, ARAY-INV-07, ARAY-INV-08
 
 import { NextRequest, NextResponse } from 'next/server';
-import {
-  MAPS_NON_GUARANTEE_DISCLAIMER,
-  buildMapsWorkspaceSnapshot,
-  checkMapsEligibility,
-  type MapsOrgType,
-} from '@/lib/maps/core';
+import type { MapsOrgType } from '@/lib/maps/core';
+import { executeStudioFreeCheck } from '@/lib/maps/signals/fetcher';
+
+export const runtime = 'nodejs';
 
 export async function POST(req: NextRequest) {
   try {
@@ -19,54 +17,23 @@ export async function POST(req: NextRequest) {
       sponsorDisclosure?: string;
     };
 
-    const orgName = (body.orgName ?? '').trim();
-    const orgType = body.orgType ?? 'enterprise';
-    const domain = (body.domain ?? '').trim();
+    const forwarded = req.headers.get('x-forwarded-for') ?? '';
+    const requesterIp =
+      forwarded.split(',')[0].trim() ||
+      req.headers.get('x-real-ip') ||
+      'anonymous';
 
-    if (!orgName || !domain) {
-      return NextResponse.json(
-        {
-          error: '기관/기업명(orgName)과 공식 도메인(domain)을 모두 입력해 주십시오.',
-        },
-        { status: 400 }
-      );
-    }
-
-    const eligibility = checkMapsEligibility({
-      orgName,
-      orgType,
-      domain,
+    const outcome = await executeStudioFreeCheck({
+      orgName: body.orgName ?? '',
+      orgType: body.orgType ?? 'enterprise',
+      domain: body.domain ?? '',
       sponsorDisclosure: body.sponsorDisclosure ?? null,
+      requesterIp,
     });
 
-    if (!eligibility.eligible) {
-      return NextResponse.json(
-        {
-          eligible: false,
-          eligibility,
-          nonGuaranteeNotice: MAPS_NON_GUARANTEE_DISCLAIMER,
-        },
-        { status: 403 }
-      );
-    }
-
-    const snapshot = buildMapsWorkspaceSnapshot('ten-seoulmiso');
-
-    return NextResponse.json({
-      eligible: true,
-      eligibility,
-      preview: {
-        orgName,
-        domain,
-        measuredRoundStamp: snapshot.metrics.measuredRoundStamp,
-        metrics: snapshot.metrics,
-        sampleJudgments: snapshot.judgments.slice(0, 3),
-        topGapTasks: snapshot.gapTasks.slice(0, 2),
-      },
-      nonGuaranteeNotice: MAPS_NON_GUARANTEE_DISCLAIMER,
-    });
+    return NextResponse.json(outcome.body, { status: outcome.httpStatus });
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Unknown error';
+    const message = err instanceof Error ? err.message : '무료 점검 실행 오류';
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

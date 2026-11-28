@@ -13,8 +13,15 @@ import {
   MAPS_GAP_META,
   MAPS_STAGE_PRESCRIPTION_META,
   MAPS_VERDICT_META,
+  type MapsDiagnosisBasis,
   type MapsFactVersion,
 } from '@/lib/maps/core';
+import {
+  ANSWERRAY_UI_COPY,
+  ARAY_LENS1_METHOD_VERSION,
+  generateP2RobotsArtifact,
+  generateP4FactsArtifact,
+} from '@/lib/maps/signals';
 
 export default function MapsClientWorkspacePage() {
   const [selectedTenantId, setSelectedTenantId] = useState('ten-seoulmiso');
@@ -30,6 +37,22 @@ export default function MapsClientWorkspacePage() {
   );
   const [revisionToast, setRevisionToast] = useState<string | null>(null);
   const [objectionToast, setObjectionToast] = useState<string | null>(null);
+  const [deployedTaskIds, setDeployedTaskIds] = useState<Record<string, boolean>>({});
+  const [verifiedTaskIds, setVerifiedTaskIds] = useState<Record<string, boolean>>({});
+  const [artifactToast, setArtifactToast] = useState<string | null>(null);
+
+  const getBasisCopy = (basis: MapsDiagnosisBasis) => {
+    switch (basis) {
+      case 'observed':
+        return ANSWERRAY_UI_COPY['diagnosis.basis.observed'];
+      case 'partly_assumed':
+        return ANSWERRAY_UI_COPY['diagnosis.basis.partly_assumed'];
+      case 'undetermined':
+        return ANSWERRAY_UI_COPY['diagnosis.basis.undetermined'];
+      case 'seed':
+        return ANSWERRAY_UI_COPY['diagnosis.basis.seed'];
+    }
+  };
 
   const handleOneClickFactFix = (propKey: string) => {
     setEditingPropKey(propKey);
@@ -216,6 +239,12 @@ export default function MapsClientWorkspacePage() {
           {objectionToast && (
             <div className="mt-4 rounded-lg border border-indigo-300 bg-indigo-50 p-3 text-xs font-medium text-indigo-950">
               {objectionToast}
+            </div>
+          )}
+
+          {artifactToast && (
+            <div className="mt-4 rounded-lg border border-slate-300 bg-slate-100 p-3 text-xs font-medium text-slate-900">
+              {artifactToast}
             </div>
           )}
 
@@ -458,16 +487,147 @@ export default function MapsClientWorkspacePage() {
                     </span>
                   </div>
 
-                  <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs">
-                    <div className="font-bold text-slate-800">
-                      소거 진단: {sMeta.stageLabelKo} → 처방({task.prescriptionCode}):{' '}
-                      {task.prescriptionTitle}
+                  <div className="mt-3 rounded-lg bg-slate-50 p-3 text-xs space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="inline-flex items-center rounded bg-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-800">
+                        {getBasisCopy(task.diagnosisBasis)}
+                      </span>
+                      <span className="font-mono text-[11px] text-slate-500">
+                        {ARAY_LENS1_METHOD_VERSION}
+                      </span>
                     </div>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-600">
-                      {task.prescriptionSteps.map((step, i) => (
-                        <li key={i}>{step}</li>
-                      ))}
-                    </ul>
+
+                    {task.diagnosisNotes.includes('s2_declared_block_but_captured') && (
+                      <div className="rounded border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[11px] text-sky-900">
+                        {ANSWERRAY_UI_COPY['diagnosis.note.s2_declared_block_but_captured']}
+                      </div>
+                    )}
+
+                    {task.unknownStages.length > 0 && (
+                      <div className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900">
+                        <div>{ANSWERRAY_UI_COPY['diagnosis.basis.partly_assumed']}:</div>
+                        <div className="mt-0.5 font-semibold">
+                          {task.unknownStages
+                            .map((st) => MAPS_STAGE_PRESCRIPTION_META[st].stageLabelKo)
+                            .join(' · ')}
+                        </div>
+                      </div>
+                    )}
+
+                    {task.diagnosisBasis === 'undetermined' ? (
+                      <div className="rounded border border-slate-300 bg-white p-2.5 text-slate-700">
+                        {ANSWERRAY_UI_COPY['diagnosis.basis.undetermined']}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="font-bold text-slate-800">
+                          소거 진단: {sMeta.stageLabelKo} → 처방({task.prescriptionCode}):{' '}
+                          {task.prescriptionTitle}
+                        </div>
+                        <ul className="mt-1.5 list-disc space-y-1 pl-4 text-slate-600">
+                          {task.prescriptionSteps.map((step, i) => (
+                            <li key={i}>{step}</li>
+                          ))}
+                        </ul>
+                      </>
+                    )}
+
+                    {(task.prescriptionCode === 'P2_open_robots_sitemap' ||
+                      task.prescriptionCode === 'P4_html_table_jsonld') &&
+                      task.diagnosisBasis !== 'undetermined' && (() => {
+                        const propDef = baseSnapshot.props.find(
+                          (p) => p.propKey === task.propKey
+                        );
+                        const matchingFacts = ledger
+                          .filter(
+                            (f) =>
+                              f.propKey === task.propKey && f.validTo === null
+                          )
+                          .map((f) => ({
+                            fact_version_id: f.factVersionId,
+                            prop_key: f.propKey,
+                            label_ko: propDef?.labelKo ?? task.propLabel,
+                            value_raw: f.valueRaw,
+                            valid_from: f.validFrom,
+                            confirmed_at: f.confirmedAt ?? null,
+                            confirm_level: f.confirmLevel,
+                            source_url: f.sourceUrl,
+                            risk_weight: propDef?.riskWeight ?? 1,
+                          }));
+
+                        const generated =
+                          task.prescriptionCode === 'P2_open_robots_sitemap'
+                            ? generateP2RobotsArtifact({
+                                host: baseSnapshot.tenant.primaryDomain,
+                                robotsSearchIndexVerdict: 'blocked_selective',
+                                hasCapturedOverrideNote:
+                                  task.diagnosisNotes.includes(
+                                    's2_declared_block_but_captured'
+                                  ),
+                              })
+                            : generateP4FactsArtifact({
+                                entityName: baseSnapshot.entity.canonicalName,
+                                facts: matchingFacts,
+                              });
+
+                        return (
+                          <div className="mt-2 rounded border border-slate-200 bg-white p-3 space-y-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="font-semibold text-slate-800">
+                                {generated.prescriptionCode} 실행물 (SHA-256:{' '}
+                                <code>{generated.artifactHash.slice(0, 12)}…</code>)
+                              </span>
+                              <div className="flex flex-wrap gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                                      navigator.clipboard.writeText(generated.content);
+                                    }
+                                    setArtifactToast(
+                                      `${generated.prescriptionCode} 실행물(해시 ${generated.artifactHash.slice(0, 12)})을 클립보드에 복사했습니다.`
+                                    );
+                                  }}
+                                  className="rounded border border-slate-300 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-800 hover:bg-slate-100"
+                                >
+                                  실행물 복사
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeployedTaskIds((prev) => ({
+                                      ...prev,
+                                      [task.gapTaskId]: true,
+                                    }));
+                                    setVerifiedTaskIds((prev) => ({
+                                      ...prev,
+                                      [task.gapTaskId]: false,
+                                    }));
+                                  }}
+                                  className="rounded bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700"
+                                >
+                                  배포 표시 (재수집 대기)
+                                </button>
+                              </div>
+                            </div>
+                            <pre className="max-h-36 overflow-auto rounded bg-slate-900 p-2.5 font-mono text-[11px] text-slate-100">
+                              {generated.content}
+                            </pre>
+                            {deployedTaskIds[task.gapTaskId] && (
+                              <div className="text-[11px] font-medium text-indigo-900">
+                                {verifiedTaskIds[task.gapTaskId]
+                                  ? ANSWERRAY_UI_COPY['artifact.verified']
+                                  : ANSWERRAY_UI_COPY['signal.fact.in_raw_text.no']}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                    <div className="border-t border-slate-200 pt-2 text-[11px] text-slate-500 space-y-0.5">
+                      <div>{ANSWERRAY_UI_COPY['limit.lens1']}</div>
+                      <div>{ANSWERRAY_UI_COPY['limit.no_promise']}</div>
+                    </div>
                   </div>
                 </div>
               );

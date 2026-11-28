@@ -1,0 +1,11 @@
+{
+  "hasCanonicalWebPage": "yes",
+  "isCrawlAccessible": "yes",
+  "crawlBlockReasons": [
+    "noindex"
+  ],
+  "isCapturedInSearchCandidates": "yes",
+  "isMachineParseableHtmlOrJsonLd": "yes",
+  "isFreeOfOutdatedConflict": "yes",
+  "fetchError": null
+}

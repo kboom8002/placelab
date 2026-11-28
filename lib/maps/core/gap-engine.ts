@@ -58,6 +58,8 @@ export interface ComputePropertyGapInput {
   judgments: readonly MapsJudgment[];
   demandScore: number; // 0..1
   causeSignal: CauseSignalInput;
+  diagnosisBasisOverride?: 'seed';
+  signalIds?: readonly string[];
 }
 
 /**
@@ -75,6 +77,8 @@ export function computeGapForProperty(
     judgments,
     demandScore,
     causeSignal,
+    diagnosisBasisOverride,
+    signalIds = [],
   } = input;
 
   const active = getActiveJudgments(judgments).filter(
@@ -188,6 +192,11 @@ export function computeGapForProperty(
     sampleVerdict: sampleNonCorrect.verdict,
     lagDays: maxLagDays,
     status: 'open',
+    diagnosisBasis: diagnosisBasisOverride ?? diagnosis.diagnosisBasis,
+    unknownStages: diagnosis.unknownStages,
+    diagnosisNotes: diagnosis.notes,
+    crawlBlockReasons: diagnosis.crawlBlockReasons,
+    signalIds: [...signalIds],
   };
 }
 

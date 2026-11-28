@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kplacelab.kr/schemas/answerray/Diagnosis.schema.json",
+  "title": "Diagnosis — 3값 입력으로 낸 원인 단계 (ADR-0036)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "diagnosisStage",
+    "diagnosisBasis",
+    "unknownStages",
+    "notes"
+  ],
+  "properties": {
+    "diagnosisStage": {
+      "enum": [
+        "S1_existence",
+        "S2_crawl_access",
+        "S3_indexing_discoverability",
+        "S4_parseability",
+        "S5_conflict_recency",
+        "S6_model_internal"
+      ]
+    },
+    "diagnosisBasis": {
+      "enum": [
+        "observed",
+        "partly_assumed",
+        "undetermined"
+      ]
+    },
+    "unknownStages": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "S1_existence",
+          "S2_crawl_access",
+          "S3_indexing_discoverability",
+          "S4_parseability",
+          "S5_conflict_recency"
+        ]
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "s2_declared_block_but_captured"
+        ]
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "unknownStages": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnosisBasis": {
+            "enum": [
+              "partly_assumed",
+              "undetermined"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "diagnosisBasis": {
+            "const": "observed"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "unknownStages": {
+            "minItems": 1
+          },
+          "diagnosisStage": {
+            "const": "S6_model_internal"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "diagnosisBasis": {
+            "const": "undetermined"
+          }
+        }
+      }
+    }
+  ]
+}

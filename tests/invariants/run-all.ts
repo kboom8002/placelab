@@ -23,6 +23,7 @@ import { testInv13JeongdapRules } from './inv-13-jeongdap-rules.test';
 import { testE2EGoldenScenarios } from './e2e-golden-scenarios.test';
 import { testCommercialFirewallAndLocalRadar } from './firewall-commercial.test';
 import { testMapsInvariantsAndGoldenScenarios } from './maps-invariants.test';
+import { testAnswerRaySignals } from './answerray-signals.test';
 
 async function runAllInvariantTests() {
   console.log('====================================================');
@@ -55,6 +56,7 @@ async function runAllInvariantTests() {
     { name: 'E2E-GOLDEN: 7대 주요 시나리오 End-to-End 골든 테스트 (G-1 ~ G-7)', fn: testE2EGoldenScenarios },
     { name: 'ADR-0025: 로컬레이다(LocalRadar) 3대 상권 코호트·가게 실명 비교·상업 방화벽 검증', fn: testCommercialFirewallAndLocalRadar },
     { name: 'ADR-0026/0027: MAPS 스튜디오 불변식(MAPS-INV-01~20) 및 8대 골든 시나리오(MG-1~MG-8) 검증', fn: testMapsInvariantsAndGoldenScenarios },
+    { name: 'ADR-0034~0036: AnswerRay 페이지 신호(ARAY-INV-01~09) · 3값 진단 · 처방 실행물 검증', fn: testAnswerRaySignals },
   ];
 
 

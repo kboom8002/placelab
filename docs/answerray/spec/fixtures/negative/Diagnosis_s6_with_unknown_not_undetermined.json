@@ -1,0 +1,8 @@
+{
+  "diagnosisStage": "S6_model_internal",
+  "diagnosisBasis": "partly_assumed",
+  "unknownStages": [
+    "S2_crawl_access"
+  ],
+  "notes": []
+}

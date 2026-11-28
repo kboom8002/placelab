@@ -28,6 +28,9 @@
 | [0025](./0025-local-radar-smb-discovery-track.md) | 로컬레이다(LocalRadar): 소상공인 3대 상권 코호트(서귀포·강남·은평구) 탐색 스캔과 공익 방화벽을 분리한다 | 채택 |
 | [0026](./0026-maps-subsystem-architecture.md) | MAPS 상용 서브시스템 아키텍처: 3-Lane 분리(`/studio`·`/workspace`·`/ops/maps`), 이원 시간(`as-of`) 6분류 판정, 간극 조회 시점 산출 | 채택 |
 | [0027](./0027-maps-billing-isolation.md) | MAPS 결제·청구 격리(`MAPS-INV-05`) 및 가격 확정 상태(`price_status`) 게이트 | 채택 |
+| [0034](./0034-answerray-as-maps-page-signal-layer.md) | AnswerRay 를 독립 제품이 아니라 MAPS 의 페이지 신호 계층으로 들인다 (합산 값·공개 스캔 주소·리드 승격 없음) | 채택 |
+| [0035](./0035-page-signal-collection-scope.md) | 페이지 신호는 승인된 테넌트의 도메인에서만 기존 수집 규칙으로 모으고 추가 전용으로 쌓는다 (헤드리스 미사용) | 채택 |
+| [0036](./0036-cause-signal-tristate-observed-first.md) | 원인 진단의 입력을 3값으로 바꾸고 선언보다 관측을 앞세운다 | 채택 |
 
 ## 언제 ADR을 쓰나
 

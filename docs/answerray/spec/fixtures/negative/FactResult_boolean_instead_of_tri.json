@@ -1,0 +1,8 @@
+{
+  "fact_version_id": "fv-fee-v2",
+  "prop_key": "prop-experience-fee",
+  "in_raw_text": true,
+  "in_jsonld": "yes",
+  "stale_prev_value_present": "no",
+  "readable_as_text": "yes"
+}

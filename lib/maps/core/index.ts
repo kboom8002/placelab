@@ -114,6 +114,7 @@ export function buildMapsWorkspaceSnapshot(tenantId: string = 'ten-seoulmiso') {
       judgments,
       demandScore: propDef.riskWeight / 5,
       causeSignal: signalByProp,
+      diagnosisBasisOverride: 'seed',
     });
     if (gap) {
       gapTasks.push(gap);

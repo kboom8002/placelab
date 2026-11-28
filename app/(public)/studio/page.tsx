@@ -14,10 +14,13 @@ import {
   MAPS_SKU_CATALOG,
   MAPS_STAGE_PRESCRIPTION_META,
   MAPS_VERDICT_META,
-  buildMapsWorkspaceSnapshot,
   checkMapsEligibility,
   type MapsOrgType,
 } from '@/lib/maps/core';
+import {
+  ANSWERRAY_UI_COPY,
+  type PageSignal,
+} from '@/lib/maps/signals';
 import { validateOrderCreation } from '@/lib/maps/billing/toss';
 
 export default function MapsStudioStorefrontPage() {
@@ -31,6 +34,9 @@ export default function MapsStudioStorefrontPage() {
   const [domain, setDomain] = useState('seoulmisoeye.co.kr');
   const [sponsorDisclosure, setSponsorDisclosure] = useState('');
   const [orderNotice, setOrderNotice] = useState<string | null>(null);
+  const [freeCheckLoading, setFreeCheckLoading] = useState(false);
+  const [freeCheckError, setFreeCheckError] = useState<string | null>(null);
+  const [freeCheckSignal, setFreeCheckSignal] = useState<PageSignal | null>(null);
 
   const eligibility = checkMapsEligibility({
     orgName,
@@ -39,7 +45,33 @@ export default function MapsStudioStorefrontPage() {
     sponsorDisclosure: sponsorDisclosure || null,
   });
 
-  const sampleSnapshot = buildMapsWorkspaceSnapshot('ten-seoulmiso');
+  const handleRunFreeCheck = async () => {
+    setFreeCheckLoading(true);
+    setFreeCheckError(null);
+    setFreeCheckSignal(null);
+    try {
+      const resp = await fetch('/api/studio/free-check', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          orgName,
+          orgType,
+          domain,
+          sponsorDisclosure: sponsorDisclosure || undefined,
+        }),
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.signal) {
+        setFreeCheckError(data.error ?? data.eligibility?.messageKo ?? '점검을 완료하지 못했습니다.');
+      } else {
+        setFreeCheckSignal(data.signal as PageSignal);
+      }
+    } catch (err) {
+      setFreeCheckError(err instanceof Error ? err.message : '네트워크 오류가 발생했습니다.');
+    } finally {
+      setFreeCheckLoading(false);
+    }
+  };
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -442,71 +474,83 @@ export default function MapsStudioStorefrontPage() {
 
               {eligibility.eligible && (
                 <div className="mt-6 space-y-4">
-                  <h3 className="text-sm font-bold text-slate-900">
-                    무료 간극 점검 맛보기 결과 ({orgName} · {domain})
-                  </h3>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <div className="text-xs text-slate-500">정본 일치율</div>
-                      <div className="mt-1 text-lg font-bold text-emerald-700">
-                        {(sampleSnapshot.metrics.factualRate.rate * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        무인용 단언(asserted) 제외
-                      </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">
+                        렌즈 1 페이지 신호 무료 점검 ({orgName} · {domain})
+                      </h3>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {ANSWERRAY_UI_COPY['limit.lens1']}
+                      </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <div className="text-xs text-slate-500">공식 인용률</div>
-                      <div className="mt-1 text-lg font-bold text-indigo-700">
-                        {(sampleSnapshot.metrics.officialCitationRate.rate * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        1차 정본 URL 인용
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <div className="text-xs text-slate-500">구버전 평균 지연</div>
-                      <div className="mt-1 text-lg font-bold text-amber-700">
-                        {sampleSnapshot.metrics.avgLagDays ?? 0}일
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        개정일(valid_from) 이후
-                      </div>
-                    </div>
-                    <div className="rounded-lg border border-slate-200 p-3">
-                      <div className="text-xs text-slate-500">피해 위험 비율</div>
-                      <div className="mt-1 text-lg font-bold text-red-700">
-                        {(sampleSnapshot.metrics.harmRiskRate.rate * 100).toFixed(1)}%
-                      </div>
-                      <div className="text-[11px] text-slate-500">
-                        하한선 위반 {sampleSnapshot.metrics.limitViolationCount}건
-                      </div>
-                    </div>
+                    <button
+                      type="button"
+                      disabled={freeCheckLoading}
+                      onClick={handleRunFreeCheck}
+                      className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    >
+                      {freeCheckLoading ? '점검 중…' : '도메인 페이지 신호 1회 점검'}
+                    </button>
                   </div>
 
-                  <div className="space-y-2">
-                    {sampleSnapshot.judgments.slice(0, 3).map((j) => {
-                      const vMeta = MAPS_VERDICT_META[j.verdict];
-                      return (
-                        <div
-                          key={j.judgmentId}
-                          className="flex items-center justify-between rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs"
-                        >
-                          <div>
-                            <span className="font-semibold text-slate-900">
-                              [{j.propKey}]
-                            </span>{' '}
-                            <span className="text-slate-600">{j.rationale}</span>
-                          </div>
-                          <span
-                            className={`ml-2 shrink-0 rounded-full border px-2.5 py-0.5 font-semibold ${vMeta.badgeClass}`}
-                          >
-                            {vMeta.symbol} {vMeta.labelKo}
-                          </span>
+                  {freeCheckError && (
+                    <div className="rounded-lg border border-rose-300 bg-rose-50 p-3 text-xs text-rose-900">
+                      {freeCheckError}
+                    </div>
+                  )}
+
+                  {freeCheckSignal && (
+                    <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+                        <span className="font-semibold text-slate-900">
+                          대상: <code>{freeCheckSignal.target_url}</code>
+                        </span>
+                        <span className="font-mono text-[11px] text-slate-500">
+                          {freeCheckSignal.collected_at} · {freeCheckSignal.method_version}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5 text-slate-800">
+                        <div>
+                          • 검색 수집기 선언:{' '}
+                          <strong>
+                            {ANSWERRAY_UI_COPY[
+                              `signal.robots_search_index.${freeCheckSignal.robots_search_index}` as keyof typeof ANSWERRAY_UI_COPY
+                            ]}
+                          </strong>
                         </div>
-                      );
-                    })}
-                  </div>
+                        {freeCheckSignal.robots_self_allowed === false && (
+                          <div>• {ANSWERRAY_UI_COPY['signal.self_disallowed']}</div>
+                        )}
+                        {freeCheckSignal.noindex === true && (
+                          <div>• {ANSWERRAY_UI_COPY['signal.noindex']}</div>
+                        )}
+                        {freeCheckSignal.spa_shell_suspected === 'yes' && (
+                          <div>• {ANSWERRAY_UI_COPY['signal.spa_shell.yes']}</div>
+                        )}
+                        {freeCheckSignal.image_dominant_suspected === 'yes' && (
+                          <div>• {ANSWERRAY_UI_COPY['signal.image_dominant.yes']}</div>
+                        )}
+                        {freeCheckSignal.jsonld_only_numbers.length > 0 && (
+                          <div>• {ANSWERRAY_UI_COPY['signal.jsonld_only_numbers']}</div>
+                        )}
+                        {freeCheckSignal.metrics && (
+                          <div className="pt-1 text-[11px] text-slate-600">
+                            본문 글자 {freeCheckSignal.metrics.body_text_chars}자 · 표{' '}
+                            {freeCheckSignal.metrics.table_count}개 · 정의 목록{' '}
+                            {freeCheckSignal.metrics.dl_count}개 · 이미지{' '}
+                            {freeCheckSignal.metrics.img_count}개 · JSON-LD{' '}
+                            {freeCheckSignal.jsonld_present ? '있음' : '없음'}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="border-t border-slate-200 pt-2 text-[11px] text-slate-600 space-y-0.5">
+                        <div>{ANSWERRAY_UI_COPY['limit.lens1']}</div>
+                        <div>{ANSWERRAY_UI_COPY['limit.no_promise']}</div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

@@ -1,0 +1,64 @@
+{
+  "page_signal": {
+    "method_version": "aray-lens1-v0.1.0",
+    "collector_ua": "JeongdapNoteBot/1.0 (+https://jeongdap.kr/bot; contact@jeongdap.kr)",
+    "target_url": "https://sagye-farm.example/experience/fee",
+    "host": "sagye-farm.example",
+    "collected_at": "2026-11-28T03:00:00Z",
+    "robots_self_allowed": true,
+    "robots_search_index": "open",
+    "robots_user_fetch": "open",
+    "robots_training": "open",
+    "robots_undetermined_reason": null,
+    "sitemap_declared": true,
+    "http_status": 200,
+    "fetch_error": null,
+    "body_sha256": "3751b28046f3714711bed8a22b7a25a522e7c35e4f1b3d491dca630451330c0b",
+    "body_bytes": 651,
+    "metrics": {
+      "body_text_chars": 188,
+      "title_chars": 22,
+      "img_count": 0,
+      "img_without_alt_count": 0,
+      "script_count": 0,
+      "table_count": 1,
+      "dl_count": 0,
+      "pdf_link_count": 0,
+      "noscript_present": false,
+      "root_container_empty": false,
+      "canonical_present": false
+    },
+    "noindex": false,
+    "jsonld_present": false,
+    "jsonld_valid": false,
+    "jsonld_types": [],
+    "spa_shell_suspected": "no",
+    "image_dominant_suspected": "no",
+    "jsonld_only_numbers": []
+  },
+  "fact_results": [
+    {
+      "fact_version_id": "fv-fee-v2",
+      "prop_key": "prop-experience-fee",
+      "in_raw_text": "no",
+      "in_jsonld": "no",
+      "stale_prev_value_present": "yes",
+      "readable_as_text": "yes"
+    }
+  ],
+  "cause_signal": {
+    "hasCanonicalWebPage": "yes",
+    "isCrawlAccessible": "yes",
+    "crawlBlockReasons": [],
+    "isCapturedInSearchCandidates": "yes",
+    "isMachineParseableHtmlOrJsonLd": "yes",
+    "isFreeOfOutdatedConflict": "no",
+    "fetchError": null
+  },
+  "diagnosis": {
+    "diagnosisStage": "S5_conflict_recency",
+    "diagnosisBasis": "observed",
+    "unknownStages": [],
+    "notes": []
+  }
+}

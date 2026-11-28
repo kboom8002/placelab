@@ -1,0 +1,73 @@
+{
+  "source_note": "repo_forbidden 은 lib/constants/measurement.ts FORBIDDEN_WORDS 를 2026-11-28 에 옮긴 것이다. 그 파일이 정본이며, 다르면 그쪽을 따른다.",
+  "repo_forbidden": [
+    "순위",
+    "랭킹",
+    "등급",
+    "1위",
+    "최하위",
+    "꼴찌",
+    "베스트",
+    "워스트",
+    "노출 보장",
+    "상위 노출",
+    "AI 최적화 보장",
+    "세계 최초",
+    "세계 유일",
+    "국내 유일",
+    "독보적",
+    "특허받은 방법론",
+    "전국 평균",
+    "차단당했다",
+    "전국 249곳",
+    "AI가 틀렸어요!",
+    "엉터리",
+    "망신",
+    "최악의 지역",
+    "방치",
+    "공식 측정",
+    "정부 인증",
+    "종합 점수"
+  ],
+  "maps_extra": [
+    "답변 변경 보장",
+    "AI 답변 보장",
+    "100% 반영 보장",
+    "추천 보장",
+    "첫 줄 보장",
+    "단독 1위"
+  ],
+  "answerray_extra": [
+    "총점",
+    "100점",
+    "인용률 상승",
+    "인용 보장",
+    "긴급 구조 개편",
+    "중증",
+    "경증",
+    "AI 검색봇이 보는"
+  ],
+  "service_names_masked": [
+    "ChatGPT",
+    "Perplexity",
+    "Gemini",
+    "Copilot",
+    "Claude",
+    "GPTBot",
+    "ClaudeBot",
+    "PerplexityBot",
+    "OAI-SearchBot"
+  ],
+  "forbidden_keys": [
+    "total_score",
+    "score",
+    "grade",
+    "rank",
+    "ranking",
+    "body_text",
+    "raw_html",
+    "raw_markdown",
+    "lead_escalated",
+    "bsw_lead_escalated"
+  ]
+}

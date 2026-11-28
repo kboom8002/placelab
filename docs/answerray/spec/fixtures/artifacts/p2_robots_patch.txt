@@ -1,0 +1,18 @@
+# [가상] sagye-farm.example robots.txt 수정안 (P2_open_robots_sitemap)
+# 근거 신호: robots_search_index = blocked_selective
+# 주의: robots.txt 개방이 AI 답변을 바꾼다는 근거는 아직 없습니다. 접근 선언을 정리하는 조치입니다.
+
+User-agent: OAI-SearchBot
+User-agent: PerplexityBot
+User-agent: Claude-SearchBot
+Allow: /
+
+# 학습용 수집기는 귀사가 정합니다. 아래는 현재 설정을 그대로 둔 것입니다.
+User-agent: GPTBot
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: *
+Allow: /
+
+Sitemap: https://sagye-farm.example/sitemap.xml

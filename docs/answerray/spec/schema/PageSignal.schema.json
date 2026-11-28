@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kplacelab.kr/schemas/answerray/PageSignal.schema.json",
+  "title": "PageSignal — 렌즈 1 이 한 URL 을 한 번 수집한 결과 (추가 전용)",
+  "description": "본문을 저장하지 않는다(해시와 개수만). 합산 값·서열 값을 두지 않는다. 키를 추가하려면 method_version 을 올린다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "method_version",
+    "collector_ua",
+    "target_url",
+    "host",
+    "collected_at",
+    "robots_self_allowed",
+    "robots_search_index",
+    "robots_user_fetch",
+    "robots_training",
+    "robots_undetermined_reason",
+    "sitemap_declared",
+    "http_status",
+    "fetch_error",
+    "body_sha256",
+    "body_bytes",
+    "metrics",
+    "noindex",
+    "jsonld_present",
+    "jsonld_valid",
+    "jsonld_types",
+    "spa_shell_suspected",
+    "image_dominant_suspected",
+    "jsonld_only_numbers"
+  ],
+  "properties": {
+    "method_version": {
+      "type": "string",
+      "pattern": "^aray-lens1-v\\d+\\.\\d+\\.\\d+$"
+    },
+    "collector_ua": {
+      "const": "JeongdapNoteBot/1.0 (+https://jeongdap.kr/bot; contact@jeongdap.kr)",
+      "description": "lib/constants/scanner.ts SCANNER_UA 와 같은 값 (INV-5)"
+    },
+    "target_url": {
+      "type": "string",
+      "pattern": "^https?://"
+    },
+    "host": {
+      "type": "string",
+      "not": {
+        "pattern": "(\\.go\\.kr|\\.gov|\\.korea\\.kr)$"
+      },
+      "description": "정부·지자체 도메인은 상용 트랙에서 수집하지 않는다 (INV-17)"
+    },
+    "collected_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "robots_self_allowed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "robots_search_index": {
+      "enum": [
+        "open",
+        "blocked_all",
+        "blocked_selective",
+        "no_file",
+        "undetermined"
+      ]
+    },
+    "robots_user_fetch": {
+      "enum": [
+        "open",
+        "blocked_all",
+        "blocked_selective",
+        "no_file",
+        "undetermined"
+      ]
+    },
+    "robots_training": {
+      "enum": [
+        "open",
+        "blocked_all",
+        "blocked_selective",
+        "no_file",
+        "undetermined"
+      ]
+    },
+    "robots_undetermined_reason": {
+      "enum": [
+        null,
+        "robots_timeout",
+        "robots_5xx",
+        "robots_unexpected_status"
+      ]
+    },
+    "sitemap_declared": {
+      "type": "boolean"
+    },
+    "http_status": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 100,
+      "maximum": 599
+    },
+    "fetch_error": {
+      "enum": [
+        null,
+        "robots_disallowed_self",
+        "robots_undetermined",
+        "timeout",
+        "dns",
+        "tls",
+        "too_many_redirects",
+        "blocked_address",
+        "too_large",
+        "unsupported_content_type"
+      ]
+    },
+    "body_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "body_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "metrics": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "body_text_chars",
+        "title_chars",
+        "img_count",
+        "img_without_alt_count",
+        "script_count",
+        "table_count",
+        "dl_count",
+        "pdf_link_count",
+        "noscript_present",
+        "root_container_empty",
+        "canonical_present"
+      ],
+      "properties": {
+        "body_text_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "title_chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "img_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "img_without_alt_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "script_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "table_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dl_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pdf_link_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "noscript_present": {
+          "type": "boolean"
+        },
+        "root_container_empty": {
+          "type": "boolean"
+        },
+        "canonical_present": {
+          "type": "boolean"
+        }
+      }
+    },
+    "noindex": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "jsonld_present": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "jsonld_valid": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "jsonld_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "spa_shell_suspected": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "image_dominant_suspected": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "jsonld_only_numbers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\d+$"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": {
+              "robots_search_index": {
+                "const": "undetermined"
+              }
+            },
+            "required": [
+              "robots_search_index"
+            ]
+          },
+          {
+            "properties": {
+              "robots_user_fetch": {
+                "const": "undetermined"
+              }
+            },
+            "required": [
+              "robots_user_fetch"
+            ]
+          },
+          {
+            "properties": {
+              "robots_training": {
+                "const": "undetermined"
+              }
+            },
+            "required": [
+              "robots_training"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "robots_undetermined_reason": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "robots_undetermined_reason": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "robots_self_allowed": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "http_status": {
+            "const": null
+          },
+          "body_sha256": {
+            "const": null
+          },
+          "fetch_error": {
+            "const": "robots_disallowed_self"
+          }
+        }
+      }
+    }
+  ]
+}

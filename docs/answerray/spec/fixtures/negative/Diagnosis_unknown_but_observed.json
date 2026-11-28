@@ -1,0 +1,8 @@
+{
+  "diagnosisStage": "S6_model_internal",
+  "diagnosisBasis": "observed",
+  "unknownStages": [
+    "S3_indexing_discoverability"
+  ],
+  "notes": []
+}

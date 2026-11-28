@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kplacelab.kr/schemas/answerray/CauseSignalTri.schema.json",
+  "title": "CauseSignalTri — 원인 진단 입력 (3값)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "hasCanonicalWebPage",
+    "isCrawlAccessible",
+    "crawlBlockReasons",
+    "isCapturedInSearchCandidates",
+    "isMachineParseableHtmlOrJsonLd",
+    "isFreeOfOutdatedConflict",
+    "fetchError"
+  ],
+  "properties": {
+    "hasCanonicalWebPage": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "isCrawlAccessible": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "isCapturedInSearchCandidates": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "isMachineParseableHtmlOrJsonLd": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "isFreeOfOutdatedConflict": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "crawlBlockReasons": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "robots_search_blocked",
+          "noindex",
+          "http_error",
+          "js_only_shell"
+        ]
+      }
+    },
+    "fetchError": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "crawlBlockReasons": {
+            "minItems": 1
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "isCrawlAccessible": {
+            "const": "no"
+          }
+        }
+      }
+    }
+  ]
+}

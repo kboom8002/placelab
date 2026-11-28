@@ -1,0 +1,49 @@
+rules:
+  - id: aray-no-headless
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "헤드리스 브라우저를 쓰지 않는다 (INV-5, ADR-0035, ARAY-INV-04)"
+    paths: { include: ["lib/maps/**", "app/api/**"] }
+    pattern-regex: "from\\s+['\"](playwright|playwright-core|puppeteer|puppeteer-core|selenium-webdriver)['\"]"
+  - id: aray-no-composite
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "신호에 합산 값·서열 값을 두지 않는다 (INV-3, INV-14, ARAY-INV-01)"
+    paths: { include: ["lib/maps/signals/**", "app/api/workspace/signals/**", "app/api/studio/free-check/**"] }
+    pattern-regex: "\\b(total_?[sS]core|overall_?[sS]core|composite_?[sS]core|grade|ranking|rank)\\b\\s*[:=?]"
+  - id: aray-ua-literal
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "수집기 이름은 SCANNER_UA 상수 하나만 쓴다. 문자열로 직접 적지 않는다 (INV-5, ARAY-INV-04)"
+    paths: { include: ["lib/maps/signals/**"] }
+    pattern-regex: "['\"]User-Agent['\"]\\s*:\\s*['\"`]"
+  - id: aray-no-body-store
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "페이지 본문을 저장하거나 돌려주지 않는다. 해시와 개수만 (ARAY-INV-02)"
+    paths: { include: ["lib/maps/signals/**", "app/api/workspace/signals/**", "app/api/studio/free-check/**"] }
+    pattern-regex: "\\b(body_text|bodyText|raw_html|rawHtml|raw_markdown|rawMarkdown)\\b\\s*:"
+  - id: aray-no-billing-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "신호 계층은 결제 모듈을 가져오지 않는다 (ADR-0027, ARAY-INV-08)"
+    paths: { include: ["lib/maps/signals/**"] }
+    pattern-regex: "from\\s+['\"][^'\"]*maps/billing"
+  - id: aray-no-localradar-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "신호 계층은 로컬레이다 모듈을 가져오지 않는다 (ADR-0025)"
+    paths: { include: ["lib/maps/signals/**"] }
+    pattern-regex: "from\\s+['\"][^'\"]*lib/kbrandlab"
+  - id: aray-core-no-signals-import
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "코어는 신호 계층을 가져오지 않는다. 코어는 3값 입력만 안다 (spec/01 §3)"
+    paths: { include: ["lib/maps/core/**"] }
+    pattern-regex: "from\\s+['\"][^'\"]*maps/signals"
+  - id: aray-no-lead-flag
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "신호와 진단을 영업 표시로 쓰지 않는다 (ARAY-INV-08)"
+    paths: { include: ["lib/maps/**", "app/api/**"] }
+    pattern-regex: "\\b(lead_?[eE]scalated|bsw_?[lL]ead|sales_?[lL]ead)\\b"

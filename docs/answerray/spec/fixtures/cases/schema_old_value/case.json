@@ -1,0 +1,17 @@
+{
+  "label": "[가상] schema_old_value",
+  "target_url": "https://sagye-farm.example/experience/fee",
+  "collected_at": "2026-11-28T03:00:00Z",
+  "robots_status": 200,
+  "http_status": 200,
+  "facts": [
+    {
+      "fact_version_id": "fv-fee-v2",
+      "prop_key": "prop-experience-fee",
+      "value_raw": "18,000원",
+      "prev_value_raw": "15,000원"
+    }
+  ],
+  "observed_capture": "unknown",
+  "sample_verdict": "outdated"
+}

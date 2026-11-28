@@ -1,0 +1,22 @@
+[
+  {
+    "fact_version_id": "fv-fee-v2",
+    "prop_key": "prop-experience-fee",
+    "label_ko": "감귤 따기 체험 요금 (1인)",
+    "value_raw": "18,000원",
+    "valid_from": "2026-11-01",
+    "confirmed_at": "2026-11-20",
+    "confirm_level": "owner_signed",
+    "source_url": "https://sagye-farm.example/experience/fee"
+  },
+  {
+    "fact_version_id": "fv-hours-v1",
+    "prop_key": "prop-open-hours",
+    "label_ko": "운영 시간",
+    "value_raw": "09:30~17:00 (매주 화요일 휴무)",
+    "valid_from": "2026-03-01",
+    "confirmed_at": null,
+    "confirm_level": "unreviewed",
+    "source_url": "https://sagye-farm.example/visit"
+  }
+]

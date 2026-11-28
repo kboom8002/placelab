@@ -64,7 +64,30 @@ const jeongdapRound1Prereg: Preregistration = {
   outcome: null,
 };
 
+const arayC14Prereg: Preregistration = {
+  id: 'prereg-2026-11-aray-c14',
+  title: 'MAPS 페이지 신호(렌즈 1)와 AI 답변 정본 일치·공식 인용 관련성 사전 등록 (ARAY-H1~H3)',
+  claim_id: 'C-14',
+  hypothesis:
+    'ARAY-H1(가독성 신호와 정본 일치): 정본 값이 페이지 글자로 있는 속성(in_raw_text=yes)이 없는 속성보다 factualRate 높음 · ARAY-H2(실행물 배포 순변화): 재수집 확인된 P4 배포 속성(처리군)이 동일 테넌트 미배포 속성(대조군)보다 이중차분 상승 · ARAY-H3(robots 선언과 공식 인용): 검색 색인 선언이 닫힌 도메인이 열린 도메인보다 officialCitationRate 낮음',
+  method_version: 'aray-lens1-v0.1.0',
+  method_summary:
+    '승인된 민간 MAPS 테넌트 등록 도메인 대상 렌즈 1(SCANNER_UA, JS 미실행, 본문 미저장) 신호 수집 및 이원 시간 정본 대장(factsAsOf) 대조. 최소 속성 표본 40개 이상 [가설], 배포 전 1회 및 배포 확인 후 4주 1회 재측정, 카나리 지문으로 모델 갱신 구간 분리',
+  criteria:
+    '페이지 신호 3값(yes·no·unknown), verified_crawl_at 재수집 확인 여부를 처리군 기준으로 고정, 비개입 대조군 부재 시 exploratory_no_control 분류, 신호 변화 문단과 답변 변화 문단 분리 보고',
+  falsification:
+    'ARAY-H1: 두 집단 정본 일치율 차이 95% 신뢰 구간이 0 포함 · ARAY-H2: 대조군 차감 순변화(DiD) 95% 신뢰 구간이 0 포함 또는 음수 · ARAY-H3: 공식 인용률 차이가 반복 잡음 바닥(repeatNoiseFloor) 미만',
+  stop_rule:
+    '판정자 간 일치도(Krippendorff α)가 내부 기준 0.667 미만일 때 즉시 중단. 반증 조건 충족 시에도 숨기지 않고 EVIDENCE.md C-14 에 반증됨으로 기록',
+  status: 'published',
+  published_at: '2026-11-28T09:00:00+09:00',
+  started_at: null,
+  completed_at: null,
+  outcome: null,
+};
+
 const fallbackData: Preregistration[] = [
+  arayC14Prereg,
   jeongdapRound1Prereg,
   {
     id: 'prereg-2026-c1',
@@ -98,9 +121,11 @@ export default async function PreregistrationsPage() {
       preregistrations = fallbackData;
     } else if (data && data.length > 0) {
       const hasR1 = data.some((d: any) => d.id === jeongdapRound1Prereg.id || d.claim_id === 'C-12');
-      preregistrations = hasR1
-        ? (data as Preregistration[])
-        : [jeongdapRound1Prereg, ...(data as Preregistration[])];
+      const hasC14 = data.some((d: any) => d.id === arayC14Prereg.id || d.claim_id === 'C-14');
+      let merged = data as Preregistration[];
+      if (!hasR1) merged = [jeongdapRound1Prereg, ...merged];
+      if (!hasC14) merged = [arayC14Prereg, ...merged];
+      preregistrations = merged;
     } else {
       preregistrations = fallbackData;
     }

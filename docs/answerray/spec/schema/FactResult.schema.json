@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://kplacelab.kr/schemas/answerray/FactResult.schema.json",
+  "title": "FactResult — 정본 버전 하나가 그 페이지에 어떻게 있는가",
+  "description": "정본 값 자체는 복사하지 않는다. fact_version_id 로만 가리킨다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fact_version_id",
+    "prop_key",
+    "in_raw_text",
+    "in_jsonld",
+    "stale_prev_value_present",
+    "readable_as_text"
+  ],
+  "properties": {
+    "fact_version_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "prop_key": {
+      "type": "string",
+      "minLength": 1
+    },
+    "in_raw_text": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "in_jsonld": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "stale_prev_value_present": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "readable_as_text": {
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    }
+  }
+}

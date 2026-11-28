@@ -1,0 +1,9 @@
+{
+  "label": "[가상] 지자체 도메인은 수집 전에 거절",
+  "target_url": "https://www.example-city.go.kr/fee",
+  "collected_at": "2026-11-28T03:00:00Z",
+  "robots_status": 200,
+  "http_status": 200,
+  "facts": [],
+  "expect_error": "BLOCKED_PUBLIC_DOMAIN_SUFFIX"
+}

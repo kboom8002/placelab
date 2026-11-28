@@ -73,6 +73,20 @@ export type MapsPrescriptionCode =
   | 'P5_retire_old_date_pin'
   | 'P6_official_objection_pack';
 
+/** 원인 신호 3값 및 진단 근거 타입 (ADR-0036) */
+export type MapsCauseTri = 'yes' | 'no' | 'unknown';
+export type MapsCrawlBlockReason =
+  | 'robots_search_blocked'
+  | 'noindex'
+  | 'http_error'
+  | 'js_only_shell';
+export type MapsDiagnosisBasis =
+  | 'observed'
+  | 'partly_assumed'
+  | 'undetermined'
+  | 'seed';
+export type MapsDiagnosisNote = 's2_declared_block_but_captured';
+
 /** 5대 편향 렌즈 (L1~L5) */
 export type MapsBiasLens =
   | 'L1_channel'
@@ -258,6 +272,12 @@ export interface MapsGapTask {
   sampleVerdict: MapsVerdict6Way;
   lagDays: number | null;
   status: 'open' | 'in_progress' | 'deployed_waiting_remeasure' | 'closed' | 'wont_fix';
+  /** ADR-0036: 진단 근거 및 미확인 단계 이력 */
+  diagnosisBasis: MapsDiagnosisBasis;
+  unknownStages: MapsDiagnosisStage[];
+  diagnosisNotes: MapsDiagnosisNote[];
+  crawlBlockReasons?: MapsCrawlBlockReason[];
+  signalIds: string[];
 }
 
 export interface MapsIntervention {

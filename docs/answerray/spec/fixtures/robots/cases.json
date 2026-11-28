@@ -1,0 +1,167 @@
+[
+  {
+    "name": "empty_file",
+    "robots_txt": "",
+    "checks": [
+      {
+        "ua": "GPTBot",
+        "path": "/",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "wildcard_disallow_all",
+    "robots_txt": "User-agent: *\nDisallow: /\n",
+    "checks": [
+      {
+        "ua": "OAI-SearchBot",
+        "path": "/a",
+        "allowed": false
+      },
+      {
+        "ua": "JeongdapNoteBot",
+        "path": "/",
+        "allowed": false
+      }
+    ]
+  },
+  {
+    "name": "named_group_wins_over_wildcard",
+    "robots_txt": "User-agent: *\nDisallow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n",
+    "checks": [
+      {
+        "ua": "OAI-SearchBot",
+        "path": "/fee",
+        "allowed": true
+      },
+      {
+        "ua": "PerplexityBot",
+        "path": "/fee",
+        "allowed": false
+      }
+    ]
+  },
+  {
+    "name": "longest_match_allow_inside_disallow",
+    "robots_txt": "User-agent: *\nDisallow: /private/\nAllow: /private/facts/\n",
+    "checks": [
+      {
+        "ua": "Googlebot",
+        "path": "/private/x",
+        "allowed": false
+      },
+      {
+        "ua": "Googlebot",
+        "path": "/private/facts/fee",
+        "allowed": true
+      },
+      {
+        "ua": "Googlebot",
+        "path": "/public",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "tie_goes_to_allow",
+    "robots_txt": "User-agent: *\nDisallow: /fee\nAllow: /fee\n",
+    "checks": [
+      {
+        "ua": "Bingbot",
+        "path": "/fee",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "wildcard_and_end_anchor",
+    "robots_txt": "User-agent: *\nDisallow: /*.pdf$\n",
+    "checks": [
+      {
+        "ua": "ClaudeBot",
+        "path": "/docs/price.pdf",
+        "allowed": false
+      },
+      {
+        "ua": "ClaudeBot",
+        "path": "/docs/price.pdf?v=2",
+        "allowed": true
+      },
+      {
+        "ua": "ClaudeBot",
+        "path": "/docs/price.html",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "multi_agent_group_and_case",
+    "robots_txt": "user-agent: gptbot\nUser-Agent: ClaudeBot\nDisallow: /\n",
+    "checks": [
+      {
+        "ua": "GPTBot",
+        "path": "/",
+        "allowed": false
+      },
+      {
+        "ua": "ClaudeBot",
+        "path": "/x",
+        "allowed": false
+      },
+      {
+        "ua": "Claude-SearchBot",
+        "path": "/x",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "empty_disallow_means_open",
+    "robots_txt": "User-agent: *\nDisallow:\n",
+    "checks": [
+      {
+        "ua": "GPTBot",
+        "path": "/",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "comments_and_blank_lines",
+    "robots_txt": "# 정책\nUser-agent: *   # 모두\n\nDisallow: /admin/  # 관리\n",
+    "checks": [
+      {
+        "ua": "Googlebot",
+        "path": "/admin/login",
+        "allowed": false
+      },
+      {
+        "ua": "Googlebot",
+        "path": "/",
+        "allowed": true
+      }
+    ]
+  },
+  {
+    "name": "same_agent_groups_merge",
+    "robots_txt": "User-agent: GPTBot\nDisallow: /a/\n\nUser-agent: GPTBot\nDisallow: /b/\n",
+    "checks": [
+      {
+        "ua": "GPTBot",
+        "path": "/a/1",
+        "allowed": false
+      },
+      {
+        "ua": "GPTBot",
+        "path": "/b/1",
+        "allowed": false
+      },
+      {
+        "ua": "GPTBot",
+        "path": "/c",
+        "allowed": true
+      }
+    ]
+  }
+]
