@@ -1,0 +1,52 @@
+{
+  "$comment": "정동 일치 판정 결과 코드. 점수·등급 없음",
+  "revision": 1,
+  "result": [
+    {
+      "code": "match",
+      "label": "맞음",
+      "meaning": "매핑된 축의 집계가 정본과 같은 방향"
+    },
+    {
+      "code": "mismatch",
+      "label": "어긋남",
+      "meaning": "집계가 정본과 반대 방향"
+    },
+    {
+      "code": "unspecified",
+      "label": "묘사 없음",
+      "meaning": "정동 묘사 어구가 없거나 어휘표에 없음, 비교 표현만 있음"
+    },
+    {
+      "code": "unmeasurable",
+      "label": "기준 정본 없음",
+      "meaning": "대상에 vibespec(L2 이상) 정본이 없음 — 분모에서 분리해 적는다"
+    }
+  ],
+  "axis_result": [
+    {
+      "code": "agree"
+    },
+    {
+      "code": "disagree"
+    },
+    {
+      "code": "neutral_zone",
+      "meaning": "정본 |mean|이 중립 임계(sealed) 미만"
+    },
+    {
+      "code": "excluded_high_sd",
+      "meaning": "정본 sd가 임계(sealed) 이상"
+    }
+  ],
+  "target_type": [
+    "brand",
+    "product",
+    "poi",
+    "alley",
+    "content"
+  ],
+  "forbidden_target_type": [
+    "public_unit"
+  ]
+}

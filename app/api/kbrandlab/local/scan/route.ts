@@ -17,6 +17,7 @@ import {
   LOCAL_SHOPS,
   type LocalCohortId,
 } from '@/lib/kbrandlab/local';
+import { getLocalRadarDbStatus } from '@/lib/kbrandlab/local/repository';
 
 const VALID_COHORTS = new Set<LocalCohortId>([
   'SEOGWIPO_STAY',
@@ -60,11 +61,14 @@ export async function GET(req: NextRequest) {
       }),
     );
 
+    const dbStatus = await getLocalRadarDbStatus(cohortParam);
+
     return NextResponse.json({
       brand: LOCAL_RADAR_BRAND_NAME,
       subtitle: LOCAL_RADAR_SUBTITLE,
       methodVersion: LOCAL_RADAR_METHOD_VERSION,
       measuredOn: '2026-10-17',
+      dbStatus,
       cohort,
       namedShopRows,
       discoveryProbes,

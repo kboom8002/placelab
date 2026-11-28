@@ -1,0 +1,428 @@
+{
+  "lexicon_version": "ko.v0.1",
+  "language": "ko",
+  "axis_schema_version": "5.0-candidate-1",
+  "status": "draft",
+  "entries": [
+    {
+      "term": "조용한",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "차분한",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "고요한",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "평온한",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "활기찬",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "생기 있는",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "시끄러운",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "북적이는",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "따뜻한",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "아늑한",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "포근한",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "차가운",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "쿨한",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "정돈된",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "깔끔한",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "단정한",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "어수선한",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "자유로운",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "여유로운",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "한적한",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "빽빽한",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "가득한",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "새로운",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "신선한",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "익숙한",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "클래식한",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "힐링되는",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "회복되는",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "편안한",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "지치는",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "도전적인",
+      "mappings": [
+        {
+          "axis_key": "d3",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "쉬운",
+      "mappings": [
+        {
+          "axis_key": "d3",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "감각적인",
+      "mappings": [
+        {
+          "axis_key": "c1",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "실용적인",
+      "mappings": [
+        {
+          "axis_key": "c1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "전통적인",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "현대적인",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "레트로한",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "함께하는",
+      "mappings": [
+        {
+          "axis_key": "c3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "혼자 있기 좋은",
+      "mappings": [
+        {
+          "axis_key": "c3",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "기분 좋은",
+      "mappings": [
+        {
+          "axis_key": "v1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "우울한",
+      "mappings": [
+        {
+          "axis_key": "v1",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "주도적인",
+      "mappings": [
+        {
+          "axis_key": "v3",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    }
+  ]
+}

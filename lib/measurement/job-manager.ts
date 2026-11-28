@@ -1,6 +1,7 @@
 // lib/measurement/job-manager.ts
-// 측정 작업(MeasureJob) 상태 관리 및 큐 브릿지 (Supabase DB + 인메모리 폴백 지원)
+// 측정 작업(MeasureJob) 상태 관리 및 원자적 선점 큐 브릿지 (DB-06 UUID 정합 · SRV-02 중복 실행 방지)
 
+import crypto from 'crypto';
 import { createClient } from '@supabase/supabase-js';
 import type { MeasurementRunnerResult, ProgressEvent } from './runner';
 
@@ -25,23 +26,21 @@ export interface MeasureJob {
   completedAt: string | null;
 }
 
-// 인메모리 저장소 (개발/로컬/DB 폴백용)
 const memoryStore = new Map<string, MeasureJob>();
 
-function getSupabaseClient() {
+function getServiceSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return null;
   try {
-    return createClient(url, key);
+    return createClient(url, key, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
   } catch {
     return null;
   }
 }
 
-/**
- * 신규 측정 작업 생성
- */
 export async function createMeasureJob(params: {
   agencyHandle: string;
   agencyName: string;
@@ -52,7 +51,7 @@ export async function createMeasureJob(params: {
   channel?: string;
   simulation?: boolean;
 }): Promise<MeasureJob> {
-  const id = `job-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const id = crypto.randomUUID();
   const now = new Date().toISOString();
 
   const job: MeasureJob = {
@@ -78,25 +77,23 @@ export async function createMeasureJob(params: {
 
   memoryStore.set(id, job);
 
-  // Supabase 동기화 시도
-  const sb = getSupabaseClient();
+  const sb = getServiceSupabaseClient();
   if (sb) {
-    try {
-      await sb.from('measure_jobs').insert({
-        id,
-        agency_handle: job.agencyHandle,
-        agency_name: job.agencyName,
-        providers: job.providers,
-        models: job.models,
-        question_set: job.questionSet,
-        repetitions: job.repetitions,
-        channel: job.channel,
-        simulation: job.simulation,
-        status: 'queued',
-        created_at: now,
-      });
-    } catch (e) {
-      console.warn('[JobManager] Supabase 작업 등록 실패, 메모리 저장소로 계속 진행:', e);
+    const { error } = await sb.from('measure_jobs').insert({
+      id,
+      agency_handle: job.agencyHandle,
+      agency_name: job.agencyName,
+      providers: job.providers,
+      models: job.models,
+      question_set: job.questionSet,
+      repetitions: job.repetitions,
+      channel: job.channel,
+      simulation: job.simulation,
+      status: 'queued',
+      created_at: now,
+    });
+    if (error) {
+      console.warn('[JobManager] measure_jobs DB insert warning:', error.message);
     }
   }
 
@@ -104,14 +101,55 @@ export async function createMeasureJob(params: {
 }
 
 /**
- * 작업 조회
+ * SRV-02: 단일 실행자만 queued -> running 전이에 성공하도록 원자적 선점을 수행한다.
  */
-export async function getMeasureJob(jobId: string): Promise<MeasureJob | null> {
-  const memJob = memoryStore.get(jobId);
-  if (memJob) return memJob;
+export async function tryClaimQueuedJobForExecution(
+  jobId: string
+): Promise<boolean> {
+  const now = new Date().toISOString();
+  const sb = getServiceSupabaseClient();
+  if (sb && /^[0-9a-f-]{36}$/i.test(jobId)) {
+    try {
+      const { data, error } = await sb
+        .from('measure_jobs')
+        .update({
+          status: 'running',
+          locked_at: now,
+          started_at: now,
+        })
+        .eq('id', jobId)
+        .eq('status', 'queued')
+        .select('id')
+        .maybeSingle();
 
-  const sb = getSupabaseClient();
-  if (sb) {
+      if (!error && data?.id) {
+        const mem = memoryStore.get(jobId);
+        if (mem) {
+          mem.status = 'running';
+          mem.startedAt = now;
+        }
+        return true;
+      }
+      if (!error && !data) {
+        return false;
+      }
+    } catch {
+      // fallback to memory check below
+    }
+  }
+
+  const mem = memoryStore.get(jobId);
+  if (mem && mem.status === 'queued') {
+    mem.status = 'running';
+    mem.startedAt = now;
+    return true;
+  }
+  return false;
+}
+
+export async function getMeasureJob(jobId: string): Promise<MeasureJob | null> {
+  const sb = getServiceSupabaseClient();
+  if (sb && /^[0-9a-f-]{36}$/i.test(jobId)) {
     try {
       const { data } = await sb
         .from('measure_jobs')
@@ -146,13 +184,13 @@ export async function getMeasureJob(jobId: string): Promise<MeasureJob | null> {
     } catch {}
   }
 
-  return null;
+  return memoryStore.get(jobId) ?? null;
 }
 
-/**
- * 작업 진행 상태 갱신
- */
-export async function updateJobProgress(jobId: string, progress: ProgressEvent): Promise<void> {
+export async function updateJobProgress(
+  jobId: string,
+  progress: ProgressEvent
+): Promise<void> {
   const job = memoryStore.get(jobId);
   if (job) {
     job.progress = progress;
@@ -162,8 +200,8 @@ export async function updateJobProgress(jobId: string, progress: ProgressEvent):
     }
   }
 
-  const sb = getSupabaseClient();
-  if (sb) {
+  const sb = getServiceSupabaseClient();
+  if (sb && /^[0-9a-f-]{36}$/i.test(jobId)) {
     try {
       await sb
         .from('measure_jobs')
@@ -177,9 +215,6 @@ export async function updateJobProgress(jobId: string, progress: ProgressEvent):
   }
 }
 
-/**
- * 작업 완료 처리
- */
 export async function completeJob(
   jobId: string,
   result: MeasurementRunnerResult
@@ -194,8 +229,8 @@ export async function completeJob(
     job.completedAt = now;
   }
 
-  const sb = getSupabaseClient();
-  if (sb) {
+  const sb = getServiceSupabaseClient();
+  if (sb && /^[0-9a-f-]{36}$/i.test(jobId)) {
     try {
       await sb
         .from('measure_jobs')
@@ -211,9 +246,6 @@ export async function completeJob(
   }
 }
 
-/**
- * 작업 실패 처리
- */
 export async function failJob(jobId: string, errorMsg: string): Promise<void> {
   const now = new Date().toISOString();
   const job = memoryStore.get(jobId);
@@ -223,8 +255,8 @@ export async function failJob(jobId: string, errorMsg: string): Promise<void> {
     job.completedAt = now;
   }
 
-  const sb = getSupabaseClient();
-  if (sb) {
+  const sb = getServiceSupabaseClient();
+  if (sb && /^[0-9a-f-]{36}$/i.test(jobId)) {
     try {
       await sb
         .from('measure_jobs')

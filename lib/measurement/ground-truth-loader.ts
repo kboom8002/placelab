@@ -184,22 +184,49 @@ export function hasGroundTruth(agencyKey: string): boolean {
 }
 
 /**
- * 웹 UI 또는 관리자 인터페이스에서 입력한 커스텀 Ground Truth를 저장
+ * 웹 UI 또는 관리자 인터페이스에서 입력한 커스텀 Ground Truth를 저장 (SRV-01: DB facts 우선 저장, 서버리스 디스크 쓰기 금지)
  */
 export async function saveCustomGroundTruth(
   agencyHandle: string,
   entries: Record<string, { targetValue: string; acceptableVariants?: string[] }>
 ): Promise<string> {
   const norm = agencyHandle.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+
+  // 1. Supabase facts 테이블에 이력 보존형(append-only) 적재 시도
+  try {
+    const { createAdminClient } = await import('@/lib/supabase/server');
+    const admin = createAdminClient();
+    const rows = Object.entries(entries).map(([attrCode, item]) => ({
+      unit_id: agencyHandle.startsWith('lg-') ? agencyHandle : 'nat-jeongdap-self',
+      attribute_code: attrCode,
+      risk_level: 'medium',
+      value_text: item.targetValue,
+      answer_key: (item.acceptableVariants ?? [item.targetValue]).join(' | '),
+      review_status: 'ai_draft',
+    }));
+    if (rows.length > 0) {
+      await admin.from('facts').insert(rows);
+    }
+  } catch {
+    // DB 미연결 또는 비등록 단위일 때는 아래 로컬 개발 캐시만 선택 수행
+  }
+
+  // 2. Vercel 서버리스 환경(/var/task 읽기 전용)에서는 로컬 파일 쓰기를 절대 수행하지 않음
+  if (process.env.VERCEL === '1') {
+    return `db://facts/${norm}`;
+  }
+
   const filename = `custom-${norm}.json`;
   const filePath = path.join(GT_DIR, filename);
-
-  const payload = {
-    unitId: agencyHandle,
-    ledgerAsOf: new Date().toISOString().slice(0, 10),
-    entries,
-  };
-
-  fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf-8');
-  return filePath;
+  try {
+    const payload = {
+      unitId: agencyHandle,
+      ledgerAsOf: new Date().toISOString().slice(0, 10),
+      entries,
+    };
+    fs.writeFileSync(filePath, JSON.stringify(payload, null, 2), 'utf-8');
+    return filePath;
+  } catch {
+    return `memory://facts/${norm}`;
+  }
 }

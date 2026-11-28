@@ -1,10 +1,20 @@
 // app/sitemap.ts
+// AGENTS.md §7: robots.ts 와 동일한 대표 URL 기준의 유효 사이트맵 제공 (2027-03 이전 실명 진단 슬러그 제외)
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import {
+  isNamedUnitPublicationOpen,
+  PUBLIC_SITE_URL,
+} from '@/lib/constants/site';
 import { DIAGNOSTIC_REPORTS } from '@/lib/reports/diagnostic-reports';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = process.env.SITE_URL || 'https://jeongdap.kr';
+  const siteUrl = PUBLIC_SITE_URL;
+  const namedOpen = isNamedUnitPublicationOpen();
+
+  const reportRoutes = DIAGNOSTIC_REPORTS.filter(
+    (r) => !r.unitId || namedOpen
+  ).map((r) => `/reports/${r.slug}`);
 
   const routes = [
     '',
@@ -18,7 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/labs/tech-access',
     '/units',
     '/reports',
-    ...DIAGNOSTIC_REPORTS.map((r) => `/reports/${r.slug}`),
+    ...reportRoutes,
     '/selfcheck',
     '/submit',
     '/method',
@@ -39,26 +49,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     url: `${siteUrl}${route}`,
     lastModified: new Date().toISOString(),
     changeFrequency: 'weekly' as const,
-    priority: route === '' ? 1.0 : route.startsWith('/regions') || route.startsWith('/maps') ? 0.9 : 0.8,
+    priority:
+      route === ''
+        ? 1.0
+        : route.startsWith('/regions') || route.startsWith('/maps')
+          ? 0.9
+          : 0.8,
   }));
 
   try {
-    // Use direct Supabase client (not server client) to avoid cookies dependency
-    // This allows the sitemap to be statically generated
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-    
+
     if (supabaseUrl && supabaseAnonKey) {
       const supabase = createSupabaseClient(supabaseUrl, supabaseAnonKey);
       const { data: units, error } = await supabase
         .from('units')
-        .select('unit_id, updated_at')
+        .select('id, created_at')
         .eq('active', true);
-        
+
       if (units && !error) {
         const dynamicRoutes = units.map((unit) => ({
-          url: `${siteUrl}/units/${unit.unit_id}`,
-          lastModified: unit.updated_at ? new Date(unit.updated_at).toISOString() : new Date().toISOString(),
+          url: `${siteUrl}/units/${unit.id}`,
+          lastModified: unit.created_at
+            ? new Date(unit.created_at).toISOString()
+            : new Date().toISOString(),
           changeFrequency: 'weekly' as const,
           priority: 0.6,
         }));

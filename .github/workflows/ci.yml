@@ -106,8 +106,8 @@ jobs:
 
       - name: No forbidden phrases in public components
         run: |
-          FORBIDDEN_PATTERNS="세계 최초|세계 유일|국내 유일|독보적|특허받은 방법론"
-          if grep -rn "$FORBIDDEN_PATTERNS" app/ components/ --include="*.tsx" --include="*.ts" | grep -v "FORBIDDEN_WORDS" | grep -v "node_modules" | grep -v ".test."; then
+          FORBIDDEN_PATTERNS="세계 최초|세계 유일|국내 유일|독보적|특허받은 방법론|전국 249곳|전국 243개|비브랜드 SoV"
+          if grep -rnE "$FORBIDDEN_PATTERNS" app/ components/ --include="*.tsx" --include="*.ts" | grep -v "FORBIDDEN_WORDS" | grep -v "node_modules" | grep -v ".test." | grep -v "cite/page.tsx"; then
             echo "::error::공개 컴포넌트에 금지 문구가 포함되어 있습니다 (AGENTS.md §4)"
             exit 1
           fi

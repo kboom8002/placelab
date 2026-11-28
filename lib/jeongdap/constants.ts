@@ -224,7 +224,7 @@ export const PUBLICATION_STATE_LABELS = {
 } as const;
 
 export const UNMEASURED_REGION_NOTICE =
-  '전국 243개 지방자치단체 전수 코어 60문항 정밀 측정은 2027년 3월 공개 예정이며, 측정 완료 전까지 해당 지역은 「측정 전」 상태로 정직하게 표기합니다 (INV-17).' as const;
+  '광역 16곳 · 기초 227곳 전수 코어 60문항 정밀 측정은 2027년 3월 공개 예정이며, 측정 완료 전까지 해당 지역은 「측정 전」 상태로 정직하게 표기합니다 (INV-1 · INV-17).' as const;
 
 export const CULTURE_TRACK_DISCLAIMER =
   '이 트랙은 탐색적 민간 공익 측정이며, 정부 공식 인증이나 순위가 아닙니다.' as const;

@@ -1,29 +1,71 @@
 // lib/auth/route-policy.ts
 // 보호 경로 정책 (순수 함수). middleware.ts 와 tests/invariants/route-guard.test.ts 가 함께 쓴다.
 //
-// 출처: docs/IMPLEMENTATION-PLAN-jeongdap-note.md §7.3(앱 분리), §13(API 인증), Phase 0
+// 출처: docs/IMPLEMENTATION-PLAN-jeongdap-note.md §7.3(앱 분리), §13(API 인증), FR-114 (읽기/쓰기 역할 분리)
 // 경로는 라우트 그룹 `(admin)` `(org)` 를 뺀 실제 URL 이다.
 // 새 관리자·조직용 라우트를 만들면 반드시 여기에 추가한다 (테스트가 누락을 잡는다).
 
 import { CLIENT_ROLES, GOV_ROLES, LAB_ROLES, OPS_ROLES, hasAnyRole, type AppRole } from './roles';
 
+export const OPS_WRITE_ROLES = [
+  'ops_admin',
+  'ops_editor',
+  'ops_measure',
+  'ops_approver',
+] as const satisfies readonly AppRole[];
+
+export const GOV_WRITE_ROLES = [
+  'gov_admin',
+  'gov_official',
+  'gov_editor',
+] as const satisfies readonly AppRole[];
+
+export const CLIENT_WRITE_ROLES = [
+  'client_owner',
+  'client_editor',
+] as const satisfies readonly AppRole[];
+
+export const LAB_WRITE_ROLES = [...LAB_ROLES] as const satisfies readonly AppRole[];
+
 export interface RoutePolicy {
   /** 'prefix': 경로와 그 하위 전부. 'exact': 정확히 그 경로만 */
   match: 'prefix' | 'exact';
   path: string;
+  /** 조회(GET/HEAD/OPTIONS) 허용 역할 */
   roles: readonly AppRole[];
+  /** 상태 변경(POST/PUT/PATCH/DELETE) 허용 역할. 생략 시 roles 와 동일 */
+  writeRoles?: readonly AppRole[];
   kind: 'api' | 'page';
 }
 
 export const ROUTE_POLICIES: readonly RoutePolicy[] = [
   // ── API: 운영 전용 ──
-  { match: 'prefix', path: '/api/admin', roles: OPS_ROLES, kind: 'api' },
-  { match: 'prefix', path: '/api/aeo', roles: OPS_ROLES, kind: 'api' },
-  { match: 'prefix', path: '/api/measure', roles: OPS_ROLES, kind: 'api' },
-  { match: 'prefix', path: '/api/ops-maps', roles: OPS_ROLES, kind: 'api' },
-  { match: 'prefix', path: '/api/portal', roles: [...GOV_ROLES, ...OPS_ROLES], kind: 'api' },
-  { match: 'prefix', path: '/api/kbrandlab', roles: [...LAB_ROLES, 'ops_admin'], kind: 'api' },
-  { match: 'prefix', path: '/api/workspace', roles: [...CLIENT_ROLES, ...LAB_ROLES, ...OPS_ROLES], kind: 'api' },
+  { match: 'prefix', path: '/api/admin', roles: OPS_ROLES, writeRoles: OPS_WRITE_ROLES, kind: 'api' },
+  { match: 'prefix', path: '/api/ops', roles: OPS_ROLES, writeRoles: OPS_WRITE_ROLES, kind: 'api' },
+  { match: 'prefix', path: '/api/aeo', roles: OPS_ROLES, writeRoles: OPS_WRITE_ROLES, kind: 'api' },
+  { match: 'prefix', path: '/api/measure', roles: OPS_ROLES, writeRoles: OPS_WRITE_ROLES, kind: 'api' },
+  { match: 'prefix', path: '/api/ops-maps', roles: OPS_ROLES, writeRoles: OPS_WRITE_ROLES, kind: 'api' },
+  {
+    match: 'prefix',
+    path: '/api/portal',
+    roles: [...GOV_ROLES, ...OPS_ROLES],
+    writeRoles: [...GOV_WRITE_ROLES, ...OPS_WRITE_ROLES],
+    kind: 'api',
+  },
+  {
+    match: 'prefix',
+    path: '/api/kbrandlab',
+    roles: [...LAB_ROLES, 'ops_admin'],
+    writeRoles: [...LAB_WRITE_ROLES, 'ops_admin'],
+    kind: 'api',
+  },
+  {
+    match: 'prefix',
+    path: '/api/workspace',
+    roles: [...CLIENT_ROLES, ...LAB_ROLES, ...OPS_ROLES],
+    writeRoles: [...CLIENT_WRITE_ROLES, ...LAB_WRITE_ROLES, ...OPS_WRITE_ROLES],
+    kind: 'api',
+  },
 
   // ── 페이지: 운영 전용 ──
   { match: 'prefix', path: '/admin', roles: OPS_ROLES, kind: 'page' },
@@ -74,13 +116,25 @@ export type AuthDecision =
   | { kind: 'unauthenticated'; policy: RoutePolicy }
   | { kind: 'forbidden'; policy: RoutePolicy };
 
+const READ_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 export function authorize(
   pathname: string,
   user: { roles: readonly AppRole[] } | null,
+  method: string = 'GET',
 ): AuthDecision {
   const policy = policyFor(pathname);
   if (!policy) return { kind: 'allow', policy: null };
   if (!user) return { kind: 'unauthenticated', policy };
-  if (!hasAnyRole(user.roles, policy.roles)) return { kind: 'forbidden', policy };
+
+  const upperMethod = method.toUpperCase();
+  const requiredRoles =
+    !READ_METHODS.has(upperMethod) && policy.writeRoles
+      ? policy.writeRoles
+      : policy.roles;
+
+  if (!hasAnyRole(user.roles, requiredRoles)) {
+    return { kind: 'forbidden', policy };
+  }
   return { kind: 'allow', policy };
 }

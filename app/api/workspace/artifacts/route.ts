@@ -12,12 +12,14 @@ import {
 } from '@/lib/maps/signals/artifacts';
 import type { RobotsClassVerdict } from '@/lib/maps/signals/contract';
 import {
-  assertTenantMember,
+  assertTenantWriteMember,
   markDeployed,
   recordIntervention,
   SignalForbiddenError,
   verifyDeployment,
 } from '@/lib/maps/signals/repository';
+import { hasAnyRole, OPS_ROLES, parseAppRoles } from '@/lib/auth/roles';
+import { OPS_WRITE_ROLES } from '@/lib/auth/route-policy';
 import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -62,7 +64,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    await assertTenantMember(tenantId, user.id);
+    const roles = parseAppRoles(user.app_metadata);
+    if (!hasAnyRole(roles, OPS_WRITE_ROLES)) {
+      if (hasAnyRole(roles, OPS_ROLES)) {
+        return NextResponse.json(
+          { ok: false, error: '읽기 전용 역할은 실행물을 생성하거나 배포 상태를 변경할 수 없습니다.' },
+          { status: 403 }
+        );
+      }
+      await assertTenantWriteMember(tenantId, user.id);
+    }
 
     if (body.action === 'generate_p2') {
       const artifact = generateP2RobotsArtifact({

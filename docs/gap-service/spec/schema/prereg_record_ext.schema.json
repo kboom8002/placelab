@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://answerbiz.kr/ns/contracts/kpl/prereg_record_ext.schema.json",
+  "title": "사전 등록 확장 레코드",
+  "description": "기존 prereg 행에 더하는 AEM 확장 필드. 사람 데이터·원문 없음",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "prereg_id",
+    "hypothesis_id",
+    "owner_system",
+    "primary_outcome",
+    "status"
+  ],
+  "properties": {
+    "prereg_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hypothesis_id": {
+      "type": "string",
+      "pattern": "^H[-A-Za-z0-9]+$"
+    },
+    "owner_system": {
+      "enum": [
+        "jeongdap",
+        "kbrandlab",
+        "localradar",
+        "aem-b2l",
+        "aem-vbti",
+        "aem-vf",
+        "aem-core"
+      ]
+    },
+    "axis_schema_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]+\\.[0-9]+-(candidate|confirmed)-[0-9]+$"
+    },
+    "pap_uri": {
+      "type": "string",
+      "format": "uri"
+    },
+    "pap_hash": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{16,64}$"
+    },
+    "frozen_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "primary_outcome": {
+      "type": "string",
+      "minLength": 5
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "frozen",
+        "collecting",
+        "reported"
+      ]
+    },
+    "report_uri": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uri"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "frozen",
+              "collecting",
+              "reported"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "pap_hash": {
+            "type": "string"
+          },
+          "frozen_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pap_hash",
+          "frozen_at"
+        ]
+      }
+    }
+  ]
+}

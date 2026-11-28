@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "affect_lexicon.schema.json",
+  "title": "정동 어휘표",
+  "description": "어구 → 축 부호·강도 변환표. 가중치·임계 필드가 없는 것이 의도된 설계(임계는 sealed)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "lexicon_version",
+    "language",
+    "axis_schema_version",
+    "entries"
+  ],
+  "properties": {
+    "lexicon_version": {
+      "type": "string",
+      "pattern": "^[a-z]{2}\\.v[0-9]+\\.[0-9]+$"
+    },
+    "language": {
+      "enum": [
+        "ko",
+        "en",
+        "ja",
+        "zh-TW",
+        "zh-CN",
+        "es",
+        "pt",
+        "id",
+        "ar",
+        "mn"
+      ]
+    },
+    "axis_schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+-(candidate|confirmed)-[0-9]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "promoted"
+      ]
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "mappings"
+        ],
+        "properties": {
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variants": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mappings": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "axis_key",
+                "sign",
+                "strength"
+              ],
+              "properties": {
+                "axis_key": {
+                  "enum": [
+                    "v1",
+                    "v2",
+                    "v3",
+                    "s1",
+                    "s2",
+                    "s3",
+                    "d1",
+                    "d2",
+                    "d3",
+                    "c1",
+                    "c2",
+                    "c3"
+                  ]
+                },
+                "sign": {
+                  "enum": [
+                    "+",
+                    "-"
+                  ]
+                },
+                "strength": {
+                  "enum": [
+                    "weak",
+                    "strong"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+rules:
+  - id: gap-tenant-into-domain
+    languages: [typescript, python, sql]
+    severity: ERROR
+    message: "요청자(테넌트) 식별자를 kb_*/kbl_local_*/probe_*/prereg_* 호출에 넘기지 않는다 (ADR-0031)"
+    pattern-regex: "(kb_|kbl_local_|probe_|prereg_)[a-z_]*[^;\n]*(tenant|requester)_?id"
+  - id: gap-causal-term
+    languages: [typescript, python]
+    severity: ERROR
+    message: "전후 측정 문장에 인과 단정 금지어"
+    paths: { include: ["apps/gap/**", "services/prepost/**"] }
+    pattern-regex: "(때문에|효과로|덕분에)"

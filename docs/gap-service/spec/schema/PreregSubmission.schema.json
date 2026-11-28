@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://answerbiz.kr/ns/contracts/kpl/PreregSubmission.schema.json",
+  "title": "PreregSubmission",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 10
+      }
+    },
+    "questionContracts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contractRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "question": {
+            "type": "string",
+            "minLength": 10
+          },
+          "resolutionRule": {
+            "type": "string",
+            "minLength": 10
+          },
+          "resolveBy": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "contractRef",
+          "question",
+          "resolutionRule",
+          "resolveBy"
+        ]
+      }
+    },
+    "papHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{32,64}$"
+    },
+    "frozenAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "submitterRole": {
+      "enum": [
+        "platform",
+        "lab",
+        "brand",
+        "researcher"
+      ]
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "correlationId",
+    "title",
+    "hypotheses",
+    "questionContracts",
+    "papHash",
+    "frozenAt",
+    "submitterRole"
+  ]
+}

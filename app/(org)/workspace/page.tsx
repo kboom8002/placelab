@@ -4,7 +4,7 @@
 // MAPS 고객사 워크스페이스 (/workspace)
 // 근거: ADR-0026, FR-98 ~ FR-102, MAPS-INV-02, MAPS-INV-03, MAPS-INV-04, MAPS-INV-07, MAPS-INV-08, MAPS-INV-09, MAPS-INV-11, MAPS-INV-16, MAPS-INV-20
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   appendFactVersionRevision,
@@ -40,6 +40,34 @@ export default function MapsClientWorkspacePage() {
   const [deployedTaskIds, setDeployedTaskIds] = useState<Record<string, boolean>>({});
   const [verifiedTaskIds, setVerifiedTaskIds] = useState<Record<string, boolean>>({});
   const [artifactToast, setArtifactToast] = useState<string | null>(null);
+  const [dbConnected, setDbConnected] = useState<boolean>(false);
+  const [liveSignalCount, setLiveSignalCount] = useState<number>(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(
+          `/api/workspace/overview?tenantId=${encodeURIComponent(selectedTenantId)}`
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setDbConnected(Boolean(data.dbConnected));
+          setLiveSignalCount(
+            Array.isArray(data.recentPageSignals)
+              ? data.recentPageSignals.length
+              : 0
+          );
+        }
+      } catch {
+        // 비로그인/오프라인 시 시드 미리보기 유지
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedTenantId]);
 
   const getBasisCopy = (basis: MapsDiagnosisBasis) => {
     switch (basis) {

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://answerbiz.kr/ns/contracts/kpl/CorrectionRequest.schema.json",
+  "title": "CorrectionRequest",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "correctionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "targetRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "claim": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 4000
+    },
+    "evidenceRef": {
+      "type": "string"
+    },
+    "requesterRole": {
+      "const": "brand_owner"
+    },
+    "status": {
+      "enum": [
+        "received",
+        "reviewing",
+        "accepted",
+        "rejected",
+        "published"
+      ]
+    },
+    "submittedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "decidedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "correctionId",
+    "targetRef",
+    "claim",
+    "requesterRole",
+    "status",
+    "submittedAt"
+  ]
+}

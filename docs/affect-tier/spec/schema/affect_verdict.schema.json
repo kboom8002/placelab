@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "affect_verdict.schema.json",
+  "title": "정동 일치 판정",
+  "description": "규칙과 L2 정본 대조로만 내린다. 점수·확률·등급 필드가 없는 것이 의도된 설계",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "verdict_id",
+    "attempt_id",
+    "probe_id",
+    "entity_ref",
+    "result",
+    "axis_results",
+    "judged_by",
+    "judged_at",
+    "lexicon_version",
+    "axis_schema_version",
+    "method_version"
+  ],
+  "properties": {
+    "verdict_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "attempt_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "probe_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "vibespec_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "result": {
+      "enum": [
+        "match",
+        "mismatch",
+        "unspecified",
+        "unmeasurable"
+      ],
+      "description": "맞음 · 어긋남 · 묘사 없음 · 기준 정본 없음. 확인하지 못한 것을 어긋남으로 쓰지 않는다"
+    },
+    "extracted_terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "term",
+          "negated"
+        ],
+        "properties": {
+          "term": {
+            "type": "string"
+          },
+          "negated": {
+            "type": "boolean"
+          },
+          "span": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "axis_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "axis_key",
+          "lexicon_sign",
+          "axis_result"
+        ],
+        "properties": {
+          "axis_key": {
+            "enum": [
+              "v1",
+              "v2",
+              "v3",
+              "s1",
+              "s2",
+              "s3",
+              "d1",
+              "d2",
+              "d3",
+              "c1",
+              "c2",
+              "c3"
+            ]
+          },
+          "lexicon_sign": {
+            "enum": [
+              "+",
+              "-"
+            ]
+          },
+          "axis_result": {
+            "enum": [
+              "agree",
+              "disagree",
+              "neutral_zone",
+              "excluded_high_sd"
+            ]
+          }
+        }
+      }
+    },
+    "excluded_axes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "v1",
+          "v2",
+          "v3",
+          "s1",
+          "s2",
+          "s3",
+          "d1",
+          "d2",
+          "d3",
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    },
+    "judged_by": {
+      "const": "rule"
+    },
+    "judged_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "lexicon_version": {
+      "type": "string"
+    },
+    "axis_schema_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+-(candidate|confirmed)-[0-9]+$"
+    },
+    "method_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sealed_rule_version": {
+      "type": "string",
+      "description": "sealed/ 규칙 버전 식별자만. 내용은 적지 않는다"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "vibespec_ref": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "result": {
+            "const": "unmeasurable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "result": {
+            "const": "unmeasurable"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "vibespec_ref": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

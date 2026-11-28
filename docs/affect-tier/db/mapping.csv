@@ -1,0 +1,10 @@
+kplacelab_existing,affect_tier,note
+kb_probe_sets / kb_probes,"tier='affect', domain, target_type(no public_unit), expected_axes, linked_vibespec_refs",ADR-0028
+kb_answer_assessments,"affect_result, extracted_terms, axis_results, excluded_axes, lexicon_version, axis_schema_version, vibespec_ref",judged_by=rule 유지
+kb_canonical_revisions.fact_type,"+ 'vibespec' (L2/L3 only, measurement_ref)",ADR-0029
+kb_interventions.type,+ vibespec_publish / content_tone_revision / ambience_change,K-Brand Lab 정동 모듈
+kbl_local_shops / cohorts / discovery_probes / mentions,vibespec_ref / alley_ref+alley_segments / tier / affect_result,방화벽 유지
+prereg (…013),"hypothesis_id, owner_system, axis_schema_version, pap_uri, pap_hash, frozen_at, status, report_uri",ADR-0030
+lib/aeo/sov-analyzer.ts,정동 Tier 인용 집계(분모 분리),
+lib/aeo/ (신규) affect-extractor.ts / affect-verdict.ts,"추출(LLM) / 판정(규칙, sealed 임계 로드)",
+units / probe_* / observe_*,변경 없음,공공 층 제외

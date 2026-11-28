@@ -1,0 +1,25 @@
+{
+  "correlationId": "pdl:p_001:probe:1",
+  "target": {
+    "type": "public_unit",
+    "ref": "unit_1"
+  },
+  "probeSet": {
+    "ref": "ps:affect_skincare_v0.1"
+  },
+  "models": [
+    "gpt",
+    "gemini",
+    "claude"
+  ],
+  "languages": [
+    "ko",
+    "en"
+  ],
+  "affect": true,
+  "requestedOutputs": [
+    "verdicts",
+    "bands",
+    "denominators"
+  ]
+}

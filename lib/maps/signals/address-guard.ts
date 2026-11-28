@@ -2,8 +2,6 @@
 // 수집 전 호스트 등록 여부 · 공공 도메인 차단 · 스킴/포트 제한 · SSRF 사설/내부 IP 차단기
 // 출처: docs/answerray/adr/0035-page-signal-collection-scope.md §1 · §6, spec/03_COLLECTOR_LENS1.md §1 · §2
 
-import dns from 'dns';
-import net from 'net';
 import { isBlockedPublicHost } from './lens1';
 
 export interface ResolvedAddressRecord {
@@ -16,7 +14,8 @@ export type DnsLookupAllFn = (
 ) => Promise<readonly ResolvedAddressRecord[]>;
 
 export const defaultDnsLookupAll: DnsLookupAllFn = async (hostname: string) => {
-  const rows = await dns.promises.lookup(hostname, { all: true, verbatim: true });
+  const dnsPromises = await import(/* webpackIgnore: true */ 'dns/promises');
+  const rows = await dnsPromises.lookup(hostname, { all: true, verbatim: true });
   return rows.map((r) => ({
     address: r.address,
     family: r.family === 6 ? 6 : 4,
@@ -86,12 +85,20 @@ function parseIpv6Words(rawIp: string): number[] | null {
   return [...left, ...zeros, ...right];
 }
 
+export function detectIpFamily(rawIp: string): 0 | 4 | 6 {
+  const trimmed = rawIp.trim().replace(/^\[|\]$/g, '');
+  if (!trimmed) return 0;
+  if (parseIpv4Bytes(trimmed)) return 4;
+  if (trimmed.includes(':') && parseIpv6Words(trimmed)) return 6;
+  return 0;
+}
+
 /**
  * 사설·루프백·링크로컬·메타데이터·예약 대역 IP(IPv4, IPv6, IPv4-mapped IPv6 포함)인지 판별한다.
  */
 export function isBlockedIpAddress(rawIp: string): boolean {
   const trimmed = rawIp.trim().replace(/^\[|\]$/g, '');
-  const ipVersion = net.isIP(trimmed);
+  const ipVersion = detectIpFamily(trimmed);
   if (ipVersion === 4) {
     const bytes = parseIpv4Bytes(trimmed);
     return bytes ? isBlockedIpv4Bytes(bytes[0], bytes[1], bytes[2], bytes[3]) : true;
@@ -242,7 +249,8 @@ export async function guardTargetUrl(params: {
     };
   }
 
-  if (net.isIP(host)) {
+  const hostIpFamily = detectIpFamily(host);
+  if (hostIpFamily !== 0) {
     if (isBlockedIpAddress(host)) {
       return {
         ok: false,
@@ -255,7 +263,7 @@ export async function guardTargetUrl(params: {
       ok: true,
       parsedUrl: parsed,
       host,
-      verifiedAddress: { address: host, family: net.isIP(host) === 6 ? 6 : 4 },
+      verifiedAddress: { address: host, family: hostIpFamily },
     };
   }
 

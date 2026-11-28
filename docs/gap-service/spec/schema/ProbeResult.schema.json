@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://answerbiz.kr/ns/contracts/kpl/ProbeResult.schema.json",
+  "title": "ProbeResult",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "probeId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "correlationId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "enum": [
+        "queued",
+        "running",
+        "completed",
+        "failed"
+      ]
+    },
+    "verdicts": {
+      "type": "array",
+      "items": {
+        "$ref": "https://answerbiz.kr/ns/contracts/kpl/affect_verdict.schema.json"
+      }
+    },
+    "bands": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "Q1",
+          "Q2",
+          "Q3",
+          "Q4",
+          "unmeasurable"
+        ]
+      }
+    },
+    "denominators": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "queries": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "models": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "languages": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "method_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "axisSchemaVersion": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+-(candidate|confirmed)-[0-9]+$"
+        }
+      },
+      "required": [
+        "queries",
+        "models",
+        "languages",
+        "method_version",
+        "axisSchemaVersion"
+      ]
+    },
+    "completedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "probeId",
+    "correlationId",
+    "status"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "completed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "verdicts",
+          "bands",
+          "denominators",
+          "completedAt"
+        ]
+      }
+    }
+  ],
+  "not": {
+    "anyOf": [
+      {
+        "required": [
+          "score"
+        ]
+      },
+      {
+        "required": [
+          "rank"
+        ]
+      },
+      {
+        "required": [
+          "grade"
+        ]
+      },
+      {
+        "required": [
+          "total"
+        ]
+      },
+      {
+        "required": [
+          "tenantId"
+        ]
+      }
+    ]
+  }
+}

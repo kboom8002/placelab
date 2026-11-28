@@ -1,12 +1,32 @@
 // app/api/theme-lab/submissions/route.ts
-// Policy Theme Lab 주민 질문/불편 접수 API (FR-61, FR-62)
+// Policy Theme Lab 주민 질문/불편 접수 및 2단계 맥락 보완 API (FR-61, FR-62, ADR-0037, SRV-02)
 
+import crypto from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@/lib/supabase/server';
+import { createAdminClient } from '@/lib/supabase/server';
 import { generateNeutralFollowupQuestions } from '@/lib/theme-lab/context-enricher';
+import {
+  consumeRateLimit,
+  extractTrustedClientIp,
+} from '@/lib/security/rate-limit';
+import { resolveCanonicalUnitId } from '@/lib/units/resolver';
 
 export async function POST(request: NextRequest) {
   try {
+    const clientIp = extractTrustedClientIp(request);
+    const quota = await consumeRateLimit({
+      scope: 'theme_lab_submit',
+      subject: clientIp,
+      maxHits: 15,
+      windowSec: 600,
+    });
+    if (!quota.allowed) {
+      return NextResponse.json(
+        { error: '접수 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.' },
+        { status: 429, headers: { 'Retry-After': String(quota.retryAfterSec) } }
+      );
+    }
+
     const body = await request.json();
     const {
       rawText,
@@ -27,33 +47,32 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 중립 후속 질문 생성 (PRD §8)
     const followupPrompts = generateNeutralFollowupQuestions(rawText, inputType);
+    const submissionId = crypto.randomUUID();
+    let persisted = false;
 
-    // Supabase DB 저장 시도
-    let savedId = 'temp-' + Date.now();
     try {
-      const supabase = await createClient();
-      const { data: subData, error: subError } = await supabase
-        .from('submissions')
-        .insert({
-          raw_text: rawText.trim(),
-          unit_id: unitId || null,
-          input_type: inputType,
-          source_type: 'citizen',
-          is_real_experience: !!isRealExperience,
-          consent_scope: 'internal',
-          contact_email: contactEmail || null,
-        })
-        .select('id')
-        .single();
+      const admin = createAdminClient();
+      const canonicalUnitId =
+        unitId && unitId !== 'other'
+          ? await resolveCanonicalUnitId(String(unitId))
+          : null;
 
-      if (!subError && subData) {
-        savedId = subData.id;
+      const { error: subError } = await admin.from('submissions').insert({
+        id: submissionId,
+        raw_text: rawText.trim().slice(0, 4000),
+        unit_id: canonicalUnitId,
+        input_type: inputType,
+        source_type: 'citizen',
+        is_real_experience: Boolean(isRealExperience),
+        consent_scope: 'internal',
+        contact_email: contactEmail ? String(contactEmail).trim() : null,
+      });
 
-        // 맥락 정보 저장
-        await supabase.from('submission_contexts').insert({
-          submission_id: savedId,
+      if (!subError) {
+        persisted = true;
+        await admin.from('submission_contexts').insert({
+          submission_id: submissionId,
           intended_task: intendedTask || null,
           blocked_at: blockedAt || null,
           already_checked: alreadyChecked || null,
@@ -62,18 +81,66 @@ export async function POST(request: NextRequest) {
           confirmed_by_participant: false,
         });
       }
-    } catch (dbErr) {
-      console.warn('DB 저장 생략 (환경변수 미설정 또는 오프라인 모드):', dbErr);
+    } catch {
+      persisted = false;
     }
 
     return NextResponse.json({
       success: true,
-      submissionId: savedId,
-      message: '주민님의 소중한 질문/의견이 접수되었습니다. (공식 민원 처리가 아닌 정책 연구 및 AI 진단 문항 발굴 목적으로 활용됩니다.)',
+      persisted,
+      submissionId,
+      message:
+        '주민님의 소중한 질문/의견이 접수되었습니다. (공식 민원 처리가 아닌 정책 연구 및 AI 진단 문항 발굴 목적으로 활용됩니다.)',
       followupPrompts,
     });
-  } catch (err) {
-    console.error('Submission API Error:', err);
-    return NextResponse.json({ error: '요청 처리 중 오류가 발생했습니다.' }, { status: 500 });
+  } catch {
+    return NextResponse.json(
+      { error: '요청 처리 중 오류가 발생했습니다.' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(request: NextRequest) {
+  try {
+    const body = await request.json();
+    const submissionId = String(body?.submissionId ?? '').trim();
+    if (!/^[0-9a-f-]{36}$/i.test(submissionId)) {
+      return NextResponse.json(
+        { error: '유효한 submissionId(UUID)가 필요합니다.' },
+        { status: 400 }
+      );
+    }
+
+    let updated = false;
+    try {
+      const admin = createAdminClient();
+      const { error } = await admin
+        .from('submission_contexts')
+        .update({
+          intended_task: body?.intendedTask ? String(body.intendedTask) : null,
+          blocked_at: body?.blockedAt ? String(body.blockedAt) : null,
+          already_checked: body?.alreadyChecked ? String(body.alreadyChecked) : null,
+          resolution_status: body?.resolutionStatus
+            ? String(body.resolutionStatus)
+            : 'unresolved',
+          confirmed_by_participant: true,
+        })
+        .eq('submission_id', submissionId);
+      updated = !error;
+    } catch {
+      updated = false;
+    }
+
+    return NextResponse.json({
+      success: true,
+      updated,
+      submissionId,
+    });
+  } catch {
+    return NextResponse.json(
+      { error: '맥락 보완 저장 중 오류가 발생했습니다.' },
+      { status: 500 }
+    );
   }
 }

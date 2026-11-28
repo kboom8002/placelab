@@ -10,6 +10,12 @@ import {
   UNMEASURED_REGION_NOTICE,
   PUBLICATION_STATE_LABELS,
 } from '@/lib/jeongdap';
+import {
+  isBasicMunicipalityUnit,
+  isMetroMunicipalityUnit,
+} from '@/lib/units/resolver';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { PUBLIC_SITE_URL } from '@/lib/constants/site';
 import { MapPin, ShieldCheck, Clock, ArrowRight, Info } from 'lucide-react';
 
 export const revalidate = 3600;
@@ -17,7 +23,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: '내 지역 찾기 (광역 16 · 기초 227) — 모두의 정답노트',
   description:
-    '전국 광역자치단체 16곳과 기초자치단체 227곳의 AI 공식 근거율·피해 위험 측정 현황 및 5곳 기준 패널 안내 (INV-1 · INV-17)',
+    '전국 광역자치단체 16곳과 기초자치단체 227곳(특례시 5곳 포함)의 AI 공식 근거율·피해 위험 측정 현황 및 5곳 기준 패널 안내 (INV-1 · INV-17)',
 };
 
 export default async function RegionsPage() {
@@ -26,11 +32,21 @@ export default async function RegionsPage() {
     getUnitsByPopulation('special_zone'),
   ]);
 
-  const metroUnits = localGovUnits.filter((u) => u.unit_type === 'metro');
-  const basicUnits = localGovUnits.filter((u) => u.unit_type === 'basic');
+  const metroUnits = localGovUnits.filter((u) => isMetroMunicipalityUnit(u));
+  const basicUnits = localGovUnits.filter((u) => isBasicMunicipalityUnit(u));
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Dataset',
+          name: '모두의 정답노트 광역 16 · 기초 227 단위 마스터',
+          url: `${PUBLIC_SITE_URL}/regions`,
+          description:
+            '광역자치단체 16곳과 기초자치단체 227곳(특례시 5곳 포함) 및 특별구역 공식 도메인 측정 현황',
+        }}
+      />
       {/* 헤더 */}
       <div className="space-y-4 border-b border-slate-200 pb-8">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-semibold">

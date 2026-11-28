@@ -30,7 +30,7 @@ export default function WeeklyPage() {
         </h1>
         <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
           매주 월·수·금요일에는 시민 생활·여행·귀농·문화 무지명 질문({WEEKLY_OBSERVATION_COUNTS.mon_wed_fri_per_day}문항/일)을,
-          화요일에는 전국 243개 지자체 지명 정체성 질문({WEEKLY_OBSERVATION_COUNTS.tue_identity_named}문항)을 관측합니다.
+          화요일에는 광역 16곳 · 기초 227곳 지명 정체성 질문({WEEKLY_OBSERVATION_COUNTS.tue_identity_named}문항)을 분리 관측합니다.
         </p>
       </div>
 

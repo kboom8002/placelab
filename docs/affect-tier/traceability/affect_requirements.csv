@@ -1,0 +1,19 @@
+req_id,workpack,priority,requirement,acceptance,evidence,status
+AP-001,PWP00,P0,대상 층 한정,public_unit 프로브 거부(스키마·check),T-P1,planned
+AP-002,PWP00,P0,judged_by=rule,llm 판정 거부,T-P2,planned
+AP-003,PWP00,P0,어휘표 공개·임계 sealed,저장소에 임계 0건,린트,planned
+AP-010,PWP00,P0,정본 vibespec L2만,L1 거부 트리거,T-P7,planned
+AP-020,PWP00,P0,prereg 확장·동결 거부,frozen 후 변경 거부,T-P6,planned
+AP-004,PWP00,P1,WP00 §3 실측,5항목 기록,덤프,planned
+AP-005,PWP00,P0,금지 키·표현 린트,validate_affect.py 0 오류,T-P8,planned
+AP-030,PWP01,P0,프로브 200 등록(정본 연결),"linked_vibespec_refs ≥1, 강건성 통과",ADR-0007 검사,planned
+AP-031,PWP01,P0,H-P3 등록·동결,pap_hash 기록,prereg,planned
+AP-032,PWP01,P0,추출→매핑→판정 파이프라인(스테이징),T-P3·T-P5 통과,테스트,planned
+AP-033,PWP01,P1,H-P3 분석 리포트,"비율·κ, 분모 공개",리포트,planned
+AP-034,PWP02,P0,H-P2 등록·수집(50항목×모델3×언어2),분모 공개,prereg·리포트,planned
+AP-035,PWP02,P0,통지·설명 게재권 절차,대상 전 건 통지 기록,절차 로그,planned
+AP-036,PWP02,P0,밴드 공표 페이지,"순위·등급·총점 0, 원문 0",T-P4·린트,planned
+AP-040,PWP03,P0,정동 모듈 프로젝트 템플릿·납품물,PageNumeric 100%,리포트,planned
+AP-041,PWP03,P0,kb_interventions 유형 추가·전후 집계,"전후만, 인과 명칭 0",T-P5,planned
+AP-050,PWP03,P0,로컬레이다 vibespec_ref·alley_segments,방화벽 테스트 통과,T-P9,planned
+AP-051,PWP03,P1,H-P1 등록·착수,동결 기록,prereg,planned

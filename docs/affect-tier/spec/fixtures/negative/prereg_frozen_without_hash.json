@@ -1,0 +1,12 @@
+{
+  "prereg_id": "PR-2026-041",
+  "hypothesis_id": "H-P3",
+  "owner_system": "kbrandlab",
+  "axis_schema_version": "5.0-candidate-1",
+  "pap_uri": "https://kplacelab.example/prereg/PR-2026-041/pap",
+  "pap_hash": null,
+  "frozen_at": null,
+  "primary_outcome": "소비자 질문 중 느낌 질의 비율(언어·도메인별), 코더 일치 κ",
+  "status": "frozen",
+  "report_uri": null
+}

@@ -28,9 +28,17 @@
 | [0025](./0025-local-radar-smb-discovery-track.md) | 로컬레이다(LocalRadar): 소상공인 3대 상권 코호트(서귀포·강남·은평구) 탐색 스캔과 공익 방화벽을 분리한다 | 채택 |
 | [0026](./0026-maps-subsystem-architecture.md) | MAPS 상용 서브시스템 아키텍처: 3-Lane 분리(`/studio`·`/workspace`·`/ops/maps`), 이원 시간(`as-of`) 6분류 판정, 간극 조회 시점 산출 | 채택 |
 | [0027](./0027-maps-billing-isolation.md) | MAPS 결제·청구 격리(`MAPS-INV-05`) 및 가격 확정 상태(`price_status`) 게이트 | 채택 |
+| [0028](./0028-affect-tier.md) | 정동 질의 프로브 Tier와 정동 일치 판정을 K-Brand Lab·로컬레이다 층에만 둔다 | 채택 |
+| [0029](./0029-vibespec-canonical-fact.md) | 정본 유형에 `vibespec`(정동 좌표 분포, L2 이상)을 추가한다 | 채택 |
+| [0030](./0030-shared-preregistration-registry.md) | 사전 등록 레지스트리를 AEM-Vibe OS 실험과 공유한다 | 채택 |
+| [0031](./0031-probe-as-service.md) | 정동·사실 프로브를 외부 서비스로 열되 요청자(테넌트)를 도메인 테이블에 저장하지 않는다 | 채택 |
+| [0032](./0032-shared-prereg-api.md) | 공유 사전 등록 레지스트리를 외부 연동 API로 연다 | 채택 |
+| [0033](./0033-prepost-measurement-api.md) | 전후 측정은 발행 시점 등록과 주기 재프로브로 인과 단정 없이 시계열만 반환한다 | 채택 |
 | [0034](./0034-answerray-as-maps-page-signal-layer.md) | AnswerRay 를 독립 제품이 아니라 MAPS 의 페이지 신호 계층으로 들인다 (합산 값·공개 스캔 주소·리드 승격 없음) | 채택 |
 | [0035](./0035-page-signal-collection-scope.md) | 페이지 신호는 승인된 테넌트의 도메인에서만 기존 수집 규칙으로 모으고 추가 전용으로 쌓는다 (헤드리스 미사용) | 채택 |
 | [0036](./0036-cause-signal-tristate-observed-first.md) | 원인 진단의 입력을 3값으로 바꾸고 선언보다 관측을 앞세운다 | 채택 |
+| [0037](./0037-migration-chain-recovery-and-namespace-isolation.md) | 미적용 마이그레이션 체인 복구 및 도메인 테이블 네임스페이스(`theme_questions`·`svc_corrections`·`aem`) 격리 | 채택 |
+| [0038](./0038-serverless-stateless-ledger-and-unified-safe-http.md) | 서버리스 무상태 원장(레이트리밋·웹훅) 및 단일 안전 수집 코어(`lib/shared/safe-http`) 통합 | 채택 |
 
 ## 언제 ADR을 쓰나
 

@@ -1,0 +1,19 @@
+{
+  "correlationId": "pdl:p_001:prereg:1",
+  "title": "H-V2 콘텐츠 세트 발행 후 AI 묘사 이동",
+  "hypotheses": [
+    "헌장 축 방향 발행 90일 뒤 AI 묘사가 그 방향으로 이동한다"
+  ],
+  "questionContracts": [
+    {
+      "contractRef": "pdl:fc_001",
+      "question": "발행 후 90일 내 s2 밴드가 목표 방향으로 1단 이상 이동하는가(모델·언어 과반)",
+      "resolutionRule": "prepost 재프로브 결과의 s2 밴드 비교, 과반 기준",
+      "resolveBy": "2027-04-15T00:00:00Z"
+    }
+  ],
+  "papHash": "a3f9c2d1e8b7f6a5c4d3e2f1a0b9c8d7",
+  "frozenAt": "2027-01-10T00:00:00Z",
+  "submitterRole": "platform",
+  "supersedes": null
+}

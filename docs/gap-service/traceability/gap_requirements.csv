@@ -1,0 +1,8 @@
+REQ,설명,스키마/테이블,테스트,작업팩,상태
+GAP-R01,프로브 요청에 테넌트·공공 단위·점수 요청 거절,ProbeRequest,negative 2종,PWP04,planned
+GAP-R02,"결과는 4값·밴드·분모만, 금지 키 0",ProbeResult,negative 2종,PWP04,planned
+GAP-R03,요청자 식별자 도메인 비유입,"svc_requests, Semgrep",Semgrep·방화벽 테스트,PWP04,planned
+GAP-R04,prereg 동결 뒤 수정 불가·supersede,prereg_frozen_guard,트리거 테스트,PWP05,planned
+GAP-R05,"해소는 집계만, 식별자 거절",ResolutionRecord,negative 2종,PWP05,planned
+GAP-R06,전후 시계열 인과 금지어 0,"prepost_series, 린트",validate_gap banned,PWP06,planned
+GAP-R07,정정 요청자 brand_owner만·편집 독립,"CorrectionRequest, corrections",negative 1종,PWP06,planned

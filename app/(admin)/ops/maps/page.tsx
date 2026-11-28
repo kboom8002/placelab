@@ -40,10 +40,36 @@ export default function MapsAdminConsolePage() {
     '[가상] 2026-10-23 기준 방법론 maps-v1.0.0으로 측정한 정본 일치율은 33.3% (95% 신뢰 구간 9.7–70.0%)이며, 대조군 대비 순변화(DiD)를 함께 보고합니다.'
   );
   const [isFictionalSample, setIsFictionalSample] = useState(true);
+  const [opsJobStatus, setOpsJobStatus] = useState<string | null>(null);
   const lintResult = lintMapsCopy(draftReportText, {
     isFictionalSample,
     hasValidControlGroup: true,
   });
+
+  const handleRunLens1Job = async () => {
+    setOpsJobStatus('렌즈 1 신호 수집 작업 실행 요청 중…');
+    try {
+      const res = await fetch('/api/ops-maps/signals/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'enqueue',
+          tenantId: 'tn_hanbit_clinic_demo',
+          entityId: 'ent_hanbit_main',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setOpsJobStatus(`실행 실패 (${res.status}): ${data.error ?? '권한 또는 설정 확인 필요'}`);
+      } else {
+        setOpsJobStatus(
+          `수집 완료: 처리 ${data.processed ?? 0}건 · 신호 ID ${(data.signalIds ?? []).join(', ') || '대기열 적재'}`
+        );
+      }
+    } catch {
+      setOpsJobStatus('네트워크 오류로 신호 수집 실행을 완료하지 못했습니다.');
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -114,7 +140,7 @@ export default function MapsAdminConsolePage() {
             <p className="mt-1 text-xs text-slate-600">
               판정자에게는 AI 서비스 실명 대신 <code>svc-A</code>, <code>svc-B</code> 블라인드 라벨만 표시됩니다.
             </p>
-            <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950">
+            <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950 space-y-2">
               <div className="flex items-center justify-between font-bold">
                 <span>
                   현재 Krippendorff&apos;s α = {snapshot.raterAgreement.alpha} (상태:{' '}
@@ -124,7 +150,21 @@ export default function MapsAdminConsolePage() {
                   발행 허용: {snapshot.raterAgreement.publishAllowed ? '허용' : '차단'}
                 </span>
               </div>
-              <p className="mt-1">{snapshot.raterAgreement.recommendationKo}</p>
+              <p>{snapshot.raterAgreement.recommendationKo}</p>
+              <div className="pt-2 border-t border-indigo-200/70 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={handleRunLens1Job}
+                  className="rounded bg-indigo-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-indigo-700"
+                >
+                  렌즈 1 페이지 신호 수집 실행
+                </button>
+                {opsJobStatus && (
+                  <span className="text-[11px] font-medium text-indigo-900">
+                    {opsJobStatus}
+                  </span>
+                )}
+              </div>
             </div>
           </section>
         </div>

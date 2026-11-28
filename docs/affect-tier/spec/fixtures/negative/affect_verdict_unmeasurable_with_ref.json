@@ -1,0 +1,20 @@
+{
+  "verdict_id": "AV-0002",
+  "attempt_id": "ATT-0002",
+  "probe_id": "AP-KO-SPACE-0001",
+  "entity_ref": "kbl:shop/9f3a",
+  "vibespec_ref": "https://x/y",
+  "result": "unmeasurable",
+  "extracted_terms": [
+    {
+      "term": "조용한",
+      "negated": false
+    }
+  ],
+  "axis_results": [],
+  "judged_by": "rule",
+  "judged_at": "2026-12-02T03:00:00Z",
+  "lexicon_version": "ko.v0.1",
+  "axis_schema_version": "5.0-candidate-1",
+  "method_version": "m-2026-11"
+}

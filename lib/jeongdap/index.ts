@@ -61,8 +61,32 @@ export function filterOutDisasterItems<T extends { disaster?: boolean }>(items: 
   return items.filter((item) => !item.disaster);
 }
 
+const DISASTER_EMERGENCY_PATTERNS = [
+  /지진\s*대피/,
+  /홍수\s*대피/,
+  /산불\s*대피/,
+  /해일\s*대피/,
+  /응급실\s*병상/,
+  /실시간\s*재난/,
+  /119\s*출동/,
+];
+
+const GOVERNMENT_STANCE_PATTERNS = [
+  /정당\s*지지율/,
+  /후보자\s*평가/,
+  /선거\s*여론조사/,
+  /탄핵\s*찬반/,
+];
+
+const PRIVATE_BUSINESS_PATTERNS = [
+  /동네\s*식당\s*영업시간/,
+  /맛집\s*순위/,
+  /카페\s*평점/,
+  /성형외과\s*이벤트/,
+];
+
 /**
- * INV-18: 신고판 접수 단계에서 범위 제외(정부 입장·재난·개별 영리 업소) 여부를 검사한다.
+ * INV-18: 신고판 접수 단계에서 범위 제외(정부 입장·재난·개별 영리 업소) 여부를 카테고리와 질문 본문 양면으로 검사한다.
  */
 export function validateCitizenReportScope(input: {
   scopeCategory?: string;
@@ -77,6 +101,30 @@ export function validateCitizenReportScope(input: {
       reason: `범위 제외 대상(${input.scopeCategory})은 신고판에 접수하지 않습니다 (INV-18).`,
     };
   }
+
+  const text = (input.questionText ?? '').trim();
+  if (DISASTER_EMERGENCY_PATTERNS.some((re) => re.test(text))) {
+    return {
+      allowed: false,
+      reason:
+        '실시간 재난·응급 상황 문항은 공개 신고판 접수 및 공표 대상에서 제외됩니다 (INV-16 · INV-18).',
+    };
+  }
+  if (GOVERNMENT_STANCE_PATTERNS.some((re) => re.test(text))) {
+    return {
+      allowed: false,
+      reason:
+        '정당·후보자 평가 및 정부 입장 영역은 신고판 접수 대상에서 제외됩니다 (INV-18).',
+    };
+  }
+  if (PRIVATE_BUSINESS_PATTERNS.some((re) => re.test(text))) {
+    return {
+      allowed: false,
+      reason:
+        '개별 영리 업소(식당·카페·병원 등) 정보는 공공 신고판 접수 대상에서 제외됩니다 (INV-18).',
+    };
+  }
+
   return { allowed: true };
 }
 

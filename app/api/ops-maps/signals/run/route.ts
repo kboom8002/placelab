@@ -3,7 +3,7 @@
 // 출처: ADR-0035 §5, spec/03_COLLECTOR_LENS1.md §4, AWP02
 // 불변식: INV-5, INV-17, ARAY-INV-03, ARAY-INV-04, ARAY-INV-08 (결제 모듈 참조 없음)
 
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { hasAnyRole, OPS_ROLES, parseAppRoles } from '@/lib/auth/roles';
 import { factsAsOf } from '@/lib/maps/core/as-of';
 import type {
@@ -16,6 +16,7 @@ import {
   Lens1PreCollectError,
 } from '@/lib/maps/signals/fetcher';
 import type { CanonicalFactCandidate } from '@/lib/maps/signals/fact-match';
+import { syncGapTasksWithPageSignal } from '@/lib/maps/signals/pipeline';
 import { insertPageSignal } from '@/lib/maps/signals/repository';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 
@@ -55,7 +56,7 @@ function mapDbFactRow(row: Record<string, unknown>): MapsFactVersion {
   };
 }
 
-export async function POST() {
+export async function POST(req: NextRequest) {
   const supabase = createClient();
   const {
     data: { user },
@@ -72,6 +73,40 @@ export async function POST() {
 
   const admin = createAdminClient();
   const nowIso = new Date().toISOString();
+
+  // 선택적 enqueue 요청 지원: { action: 'enqueue', tenantId, entityId, urls }
+  if (req) {
+    try {
+      const body = (await req.json()) as {
+        action?: 'enqueue' | 'run_next';
+        tenantId?: string;
+        entityId?: string;
+        urls?: string[];
+      };
+      if (body?.action === 'enqueue' && body.tenantId) {
+        const jobId = `job_sig_${Date.now()}`;
+        const { error: enqErr } = await admin.from('maps_jobs').insert({
+          job_id: jobId,
+          tenant_id: body.tenantId,
+          job_type: 'page_signal_collect',
+          status: 'queued',
+          payload: {
+            entityId: body.entityId ?? 'ent_hanbit_main',
+            urls: body.urls ?? [],
+          },
+          next_run_at: nowIso,
+        });
+        if (enqErr) {
+          return NextResponse.json(
+            { ok: false, error: enqErr.message },
+            { status: 400 }
+          );
+        }
+      }
+    } catch {
+      // 빈 본문(기존 POST() 호출) 허용
+    }
+  }
 
   // 실행 가능한 page_signal_collect 작업 1건 조회 및 상태 선점
   const { data: candidates, error: jobQueryErr } = await admin
@@ -203,6 +238,15 @@ export async function POST() {
         entityId,
         signal: collected.pageSignal,
         facts: collected.factResults,
+      });
+
+      await syncGapTasksWithPageSignal({
+        tenantId: String(job.tenant_id),
+        entityId,
+        signalId,
+        signal: collected.pageSignal,
+        factResults: collected.factResults,
+        officialDomains,
       });
 
       savedSignalIds.push(signalId);

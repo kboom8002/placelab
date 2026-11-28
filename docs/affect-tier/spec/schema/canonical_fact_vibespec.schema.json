@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "canonical_fact_vibespec.schema.json",
+  "title": "정본 · vibespec",
+  "description": "정동 좌표 분포 정본. L1(자기선언·설계값)은 정본이 될 수 없다(ADR-0029)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "fact_id",
+    "entity_ref",
+    "fact_type",
+    "vector",
+    "measurement_ref",
+    "rights",
+    "revision"
+  ],
+  "properties": {
+    "fact_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entity_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fact_type": {
+      "const": "vibespec"
+    },
+    "vector": {
+      "$ref": "https://answerbiz.kr/ns/contracts/common/VibeVector.schema.json"
+    },
+    "measurement_ref": {
+      "type": "string",
+      "format": "uri"
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "public"
+      ],
+      "properties": {
+        "public": {
+          "type": "boolean"
+        },
+        "owner_consent_ref": {
+          "type": "string"
+        }
+      }
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "valid_from": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "allOf": [
+    {
+      "properties": {
+        "vector": {
+          "properties": {
+            "conformanceLevel": {
+              "enum": [
+                "L2",
+                "L3"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

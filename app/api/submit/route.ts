@@ -4,6 +4,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { createAdminClient } from '@/lib/supabase/server';
 import { CURRENT_METHOD_VERSION } from '@/lib/constants/measurement';
+import {
+  consumeRateLimit,
+  extractTrustedClientIp,
+} from '@/lib/security/rate-limit';
+import { resolveCanonicalUnitId } from '@/lib/units/resolver';
 
 const submissionSchema = z.object({
   unitId: z.string().min(1, '단위 ID는 필수입니다'),
@@ -26,6 +31,20 @@ const submissionSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
+    const clientIp = extractTrustedClientIp(req);
+    const rateCheck = await consumeRateLimit({
+      scope: 'submit',
+      subject: clientIp,
+      maxHits: 15,
+      windowSec: 3600,
+    });
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: '제출 빈도 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.' },
+        { status: 429 },
+      );
+    }
+
     const body = await req.json();
     const parsed = submissionSchema.safeParse(body);
 
@@ -37,6 +56,13 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    const canonicalUnitId = await resolveCanonicalUnitId(data.unitId);
+    if (!canonicalUnitId) {
+      return NextResponse.json(
+        { error: `유효하지 않은 측정 단위 ID입니다: ${data.unitId}` },
+        { status: 400 },
+      );
+    }
 
     // 지명 12문항 합계 검증 (INV-7)
     const totalNamed =
@@ -75,7 +101,7 @@ export async function POST(req: NextRequest) {
       const { data: obsData, error: obsError } = await supabase
         .from('observations')
         .insert({
-          unit_id: data.unitId,
+          unit_id: canonicalUnitId,
           layer: 2,
           method_version: CURRENT_METHOD_VERSION,
           measured_on: today,
@@ -105,7 +131,7 @@ export async function POST(req: NextRequest) {
       if (obsData && data.freeformQuestion) {
         // 2. 자유 질문 등록 (questions 테이블, pii_checked = false)
         const { error: qError } = await supabase.from('questions').insert({
-          unit_id: data.unitId,
+          unit_id: canonicalUnitId,
           observation_id: obsData.id,
           body: data.freeformQuestion,
           redacted_body: redactedText,
@@ -145,7 +171,7 @@ export async function POST(req: NextRequest) {
       success: true,
       message: '셀프체크 결과가 성공적으로 접수되었습니다. 검수 후 집계에 반영됩니다.',
       summary: {
-        unitId: data.unitId,
+        unitId: canonicalUnitId,
         aiService: data.aiService,
         webSearch: data.webSearch,
         totalNamed,

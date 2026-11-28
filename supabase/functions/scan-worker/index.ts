@@ -4,9 +4,29 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 import { parseRobotsTxt } from '../_shared/robots-parser.ts';
 import { requireAuth } from '../_shared/auth.ts';
 
-const SCANNER_UA = 'KPlaceLabBot/1.0 (+https://kplacelab.kr/bot; contact@kplacelab.kr)';
+const SCANNER_UA = 'JeongdapNoteBot/1.0 (+https://jeongdap.kr/bot; contact@jeongdap.kr)';
 const SCAN_TIMEOUT_MS = 10_000;
 const METHOD_VERSION = 'v1.0';
+
+function isSafeExternalSitemapUrl(rawUrl: string, expectedHost: string): boolean {
+  try {
+    const u = new URL(rawUrl);
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    const h = u.hostname.toLowerCase();
+    if (
+      h === 'localhost' ||
+      h.endsWith('.local') ||
+      h.endsWith('.internal') ||
+      /^(127\.|10\.|0\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) ||
+      h === '::1'
+    ) {
+      return false;
+    }
+    return h === expectedHost.toLowerCase() || h.endsWith('.' + expectedHost.toLowerCase());
+  } catch {
+    return false;
+  }
+}
 
 async function sha256(text: string): Promise<string> {
   const encoder = new TextEncoder();
@@ -211,9 +231,9 @@ Deno.serve(async (req) => {
         }
       }
 
-      // Stage 3: Sitemap Reachability
+      // Stage 3: Sitemap Reachability (SSRF 사설 IP · 타 호스트 차단 가드 적용)
       let sitemap_reachable = null;
-      if (parseRes.sitemapUrl) {
+      if (parseRes.sitemapUrl && isSafeExternalSitemapUrl(parseRes.sitemapUrl, domain.host)) {
         try {
           const nowTime3 = Date.now();
           const lastFetchTime3 = hostLastFetchTime.get(domain.host) || 0;

@@ -1,0 +1,25 @@
+{
+  "probe_id": "AP-KO-SPACE-0001",
+  "language": "ko",
+  "domain": "space",
+  "target_type": "poi",
+  "text": "서귀포에서 조용하고 따뜻한 분위기의 카페 추천해 줘",
+  "variants": [
+    "서귀포 차분하고 아늑한 카페 어디야?"
+  ],
+  "expected_axes": [
+    {
+      "axis_key": "v2",
+      "sign": "-"
+    },
+    {
+      "axis_key": "s3",
+      "sign": "+"
+    }
+  ],
+  "axis_schema_version": "5.0-candidate-1",
+  "linked_vibespec_refs": [
+    "https://registry.answerbiz.kr/items/venue/seogwipo-cafe-0412"
+  ],
+  "robustness_passed": false
+}

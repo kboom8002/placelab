@@ -1,21 +1,34 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { updateSessionWithUser } from '@/lib/supabase/middleware';
 import { parseAppRoles } from '@/lib/auth/roles';
-import { authorize, normalizePath } from '@/lib/auth/route-policy';
+import { authorize, normalizePath, policyFor } from '@/lib/auth/route-policy';
 
 function withCookies(from: NextResponse, to: NextResponse): NextResponse {
-  // 토큰 갱신으로 바뀐 쿠키를 리다이렉트·오류 응답에도 실어 보낸다
   from.cookies.getAll().forEach((c) => to.cookies.set(c));
   return to;
 }
 
+function hasSupabaseAuthCookie(request: NextRequest): boolean {
+  return request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith('sb-') || c.name.includes('auth-token'));
+}
+
 export async function middleware(request: NextRequest) {
-  const { response, user, configured } = await updateSessionWithUser(request);
   const pathname = normalizePath(request.nextUrl.pathname);
+  const matchedPolicy = policyFor(pathname);
+
+  // SRV-02: 보호 경로가 아니고 세션 쿠키도 없는 일반 공개 요청은 원격 auth 왕복을 생략해 응답 지연을 없앤다.
+  if (!matchedPolicy && !hasSupabaseAuthCookie(request)) {
+    return NextResponse.next();
+  }
+
+  const { response, user, configured } = await updateSessionWithUser(request);
 
   const decision = authorize(
     pathname,
     user ? { roles: parseAppRoles(user.app_metadata) } : null,
+    request.method,
   );
 
   if (decision.kind === 'allow' && decision.policy === null) return response;
@@ -45,7 +58,7 @@ export async function middleware(request: NextRequest) {
     return withCookies(response, NextResponse.redirect(url));
   }
 
-  // forbidden: 로그인은 했지만 역할이 없다
+  // forbidden: 로그인은 했지만 필요한 읽기/쓰기 역할이 없다
   return withCookies(
     response,
     isApi
@@ -56,13 +69,6 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * Feel free to modify this pattern to include more paths.
-     */
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

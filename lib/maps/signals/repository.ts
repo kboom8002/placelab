@@ -54,6 +54,32 @@ export async function assertTenantMember(
 }
 
 /**
+ * 요청 사용자가 대상 테넌트의 쓰기 가능 구성원(client_owner, client_editor)인지 확인한다 (FR-114).
+ */
+export async function assertTenantWriteMember(
+  tenantId: string,
+  userId: string
+): Promise<void> {
+  if (!tenantId || !userId) {
+    throw new SignalForbiddenError();
+  }
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from('maps_tenant_members')
+    .select('tenant_id, role')
+    .eq('tenant_id', tenantId)
+    .eq('user_id', userId)
+    .in('role', ['client_owner', 'client_editor'])
+    .maybeSingle();
+
+  if (error || !data) {
+    throw new SignalForbiddenError(
+      '해당 테넌트의 편집 권한(client_owner · client_editor)이 없습니다 (FR-114)'
+    );
+  }
+}
+
+/**
  * 신호 1행 + 정본 사실 대조 N행을 단일 트랜잭션 RPC로 추가 전용 저장한다 (ARAY-INV-02, AWP01).
  */
 export async function insertPageSignal(params: {

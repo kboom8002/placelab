@@ -1,43 +1,46 @@
 // app/api/aeo/generate-questions/route.ts
-// Tier 2 질문 후보 자동 생성 API (gpt-5.6-luna 연동)
+// Tier 2 질문 후보 자동 생성 API (SRV-01 서버리스 무상태 DB 저장)
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import fs from 'fs';
-import path from 'path';
 import { generateTier2Candidates } from '@/lib/aeo/generate-tier2';
 import type { CrawlResult } from '@/lib/aeo/crawl-unit';
+import { createAdminClient } from '@/lib/supabase/server';
 
 const GenerateRequestSchema = z.object({
-  unit_id: z.string().min(1),
-  unit_name: z.string().min(1),
-  target_count: z.number().min(7).max(100).default(50),
+  unit_id: z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/, '유효하지 않은 단위 식별자입니다.'),
+  unit_name: z.string().min(1).max(80),
+  target_count: z.number().min(7).max(100).default(30),
 });
-
-const CORPUS_DIR = path.join(process.cwd(), 'docs', 'aeo-corpus');
-const QUESTIONS_DIR = path.join(process.cwd(), 'docs', 'aeo-questions');
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = GenerateRequestSchema.parse(body);
 
-    // 1. 크롤링된 코퍼스 확인
     let corpus: CrawlResult[] = [];
-    const safeId = parsed.unit_id.replace(/[^a-zA-Z0-9_-]/g, '_');
-    const corpusPath = path.join(CORPUS_DIR, `${safeId}.json`);
+    try {
+      const admin = createAdminClient();
+      const { data: dbCorpus } = await admin
+        .from('unit_crawl_corpus')
+        .select('url, title, content_summary, content_hash, og_tags, jsonld')
+        .eq('unit_id', parsed.unit_id)
+        .order('crawled_at', { ascending: false })
+        .limit(50);
 
-    if (fs.existsSync(corpusPath)) {
-      try {
-        const rawCorpus = JSON.parse(fs.readFileSync(corpusPath, 'utf-8'));
-        if (Array.isArray(rawCorpus.pages)) {
-          corpus = rawCorpus.pages;
-        }
-      } catch (err) {
-        console.warn(`[generate-questions] 코퍼스 파일 읽기 실패: ${corpusPath}`);
+      if (dbCorpus && dbCorpus.length > 0) {
+        corpus = dbCorpus.map((row) => ({
+          url: row.url,
+          title: row.title ?? '',
+          contentSummary: row.content_summary ?? '',
+          contentHash: row.content_hash ?? '',
+          ogTags: (row.og_tags as Record<string, string>) ?? {},
+          jsonLd: (row.jsonld as object | null) ?? null,
+        }));
       }
+    } catch {
+      corpus = [];
     }
 
-    // 2. AI 후보 생성 호출 (gpt-5.6-luna)
     const generated = await generateTier2Candidates(
       parsed.unit_name,
       parsed.unit_id,
@@ -45,48 +48,42 @@ export async function POST(request: NextRequest) {
       parsed.target_count
     );
 
-    // 3. docs/aeo-questions/{unitId}.json에 후보 병합 저장
-    if (!fs.existsSync(QUESTIONS_DIR)) {
-      fs.mkdirSync(QUESTIONS_DIR, { recursive: true });
-    }
-    const questionsPath = path.join(QUESTIONS_DIR, `${safeId}.json`);
-    let storedData = {
-      unit_id: parsed.unit_id,
-      questions: [],
-      candidates: [] as any[],
-      updated_at: new Date().toISOString(),
-    };
-
-    if (fs.existsSync(questionsPath)) {
-      try {
-        storedData = JSON.parse(fs.readFileSync(questionsPath, 'utf-8'));
-      } catch {
-        // 기존 파일 없거나 파싱 오류 시 기본값 유지
-      }
-    }
-
     const newCandidates = generated.map((g, idx) => ({
       id: `cand-${Date.now().toString(36)}-${idx + 1}`,
       category: g.category,
       body: g.body,
       ground_truth_candidate: g.groundTruthCandidate,
       source_url: g.sourceUrl,
-      status: 'pending',
+      status: 'pending' as const,
     }));
 
-    // 기존 후보 뒤에 추가 (중복 방지)
-    storedData.candidates = [...(storedData.candidates || []), ...newCandidates];
-    storedData.updated_at = new Date().toISOString();
-
-    fs.writeFileSync(questionsPath, JSON.stringify(storedData, null, 2), 'utf-8');
+    let persistedCount = 0;
+    try {
+      const admin = createAdminClient();
+      if (newCandidates.length > 0) {
+        const { error } = await admin.from('tier2_candidates').insert(
+          newCandidates.map((c) => ({
+            unit_id: parsed.unit_id,
+            category: c.category,
+            body: c.body,
+            ground_truth_candidate: c.ground_truth_candidate,
+            source_url: c.source_url ?? null,
+            status: 'pending',
+          }))
+        );
+        if (!error) persistedCount = newCandidates.length;
+      }
+    } catch {
+      persistedCount = 0;
+    }
 
     return NextResponse.json({
       success: true,
       unit_id: parsed.unit_id,
       unit_name: parsed.unit_name,
       generated_count: newCandidates.length,
-      total_candidates: storedData.candidates.length,
-      candidates: storedData.candidates,
+      persisted_count: persistedCount,
+      candidates: newCandidates,
       message: `${parsed.unit_name}의 고유 정보 질문 후보 ${newCandidates.length}개가 생성되었습니다.`,
     });
   } catch (error) {
@@ -97,7 +94,10 @@ export async function POST(request: NextRequest) {
       );
     }
     return NextResponse.json(
-      { error: '질문 생성 중 오류가 발생했습니다.', message: (error as any).message },
+      {
+        error: '질문 생성 중 오류가 발생했습니다.',
+        message: error instanceof Error ? error.message : 'Unknown error',
+      },
       { status: 500 }
     );
   }

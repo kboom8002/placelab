@@ -22,7 +22,7 @@ export default async function UnitsPage() {
           측정 대상 단위 마스터 목록
         </h1>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-          전국 243개 지방자치단체와 특별구역(경제자유구역청) 공식 도메인의 최신 AI 로봇 접근성 판정 현황입니다.
+          광역 16곳 · 기초 227곳 지방자치단체와 특별구역(경제자유구역청) 공식 도메인의 최신 AI 로봇 접근성 판정 현황입니다(모집단별 분리 표시 · INV-1).
           점수나 순위로 정렬하지 않으며, 행정표준코드(법정동 코드) 순서대로 정렬됩니다 (INV-3).
         </p>
       </div>

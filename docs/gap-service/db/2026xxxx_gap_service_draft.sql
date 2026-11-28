@@ -1,0 +1,9 @@
+-- kplacelab gap-service · 초안 (스테이징 전용)
+create table svc_requests (request_id text primary key, requester_ref text not null, kind text not null check (kind in ('probe','prereg','prepost','correction')), correlation_id text not null, domain_ref text not null, created_at timestamptz default now(), expires_at timestamptz generated always as (created_at + interval '30 days') stored);
+-- 도메인 테이블(kb_*, kbl_local_*, prereg_*)에는 requester_ref 열을 추가하지 않는다.
+create table prepost_schedules (prepost_id text primary key, target_type text not null check (target_type in ('brand','product','poi','content_set','alley')), target_ref text not null, baseline_probe_id text not null, published_at timestamptz not null, schedule text not null check (schedule in ('quarterly','monthly')), created_at timestamptz default now());
+create table prepost_series (prepost_id text references prepost_schedules, at timestamptz not null, probe_id text not null, bands jsonb not null, verdict_dist jsonb not null, primary key (prepost_id, at));
+create table corrections (correction_id text primary key, target_ref text not null, claim text not null, evidence_ref text, requester_role text not null check (requester_role='brand_owner'), status text not null default 'received' check (status in ('received','reviewing','accepted','rejected','published')), submitted_at timestamptz default now(), decided_at timestamptz);
+alter table prereg_records add column if not exists supersedes text references prereg_records(prereg_id);
+create or replace function prereg_frozen_guard() returns trigger language plpgsql as $$ begin if old.frozen_at is not null and (new.pap_hash<>old.pap_hash or new.body<>old.body) then raise exception 'prereg frozen'; end if; return new; end $$;
+create trigger prereg_frozen before update on prereg_records for each row execute function prereg_frozen_guard();

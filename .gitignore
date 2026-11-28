@@ -44,3 +44,12 @@ PROJECT.md
 # raw AI responses (private, INV-6)
 .private/
 private/
+
+# Isolated legacy/external workspaces & non-public research notes (ADR-0037)
+kbizlab/
+docs/archive/
+docs/political-strategy/
+docs/person-measurements/
+docs/person-gt/
+docs/person-questions/
+docs/*.docx

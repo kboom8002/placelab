@@ -398,12 +398,34 @@ A형은 존재 이유가 **투자유치와 대외 홍보 그 자체**다. 예산
 | FR-111 | **신호 가설 등록과 Proof 연결** | 신호와 AI 답변의 관련은 `EVIDENCE.md` C-14(ARAY-H1~H3)의 상태대로만 표기한다. 배포가 확인된 속성을 처리군으로 `estimateMapsEffect` 에 넘기며, 신호의 변화와 답변의 변화를 따로 보고한다 (`INV-11`, `INV-12`) | **P1** |
 | FR-112 | **무료 점검의 렌즈 1** | `/studio` 무료 점검은 적격성 검사를 통과한 요청자의 도메인에 렌즈 1 을 한 번 돌려 그 결과만 보여 준다. 다른 테넌트의 수치, 고유 주소, 합산 값을 돌려주지 않는다 (`INV-17`) | **P1** |
 
+### 플랫폼 무결성 · 서버리스 안전화 · 단일 정본 통합 (ADR-0037, ADR-0038)
+
+| # | 요구사항 | 상세 | 우선 |
+|---|---|---|---|
+| FR-113 | **전 테이블 RLS 잠금 및 원문 비공개 격리** | 모든 `public` 스키마 테이블에 RLS를 강제 활성화하고, AI 응답 원문(`aeo_observations`, `spec_response_records`, `measure_jobs`)과 미검수 제출물은 `service_role`/`ops_admin` 외 접근을 차단한다 (`INV-6`, `AGENTS.md` §5) | **P0** |
+| FR-114 | **메서드 분리형 테넌트 RBAC 및 큐 RPC 보호** | 읽기 역할(`client_viewer`, `gov_viewer`, `ops_analyst`)과 쓰기 역할을 분리해 상태 변경 요청을 차단하고, `SECURITY DEFINER` 큐 선점 RPC의 외부 호출 권한을 회수한다 | **P0** |
+| FR-115 | **서버리스 무상태 스토리지·레이트리밋·웹훅 원장** | 서버리스 환경에서 로컬 파일시스템 쓰기(`EROFS`)와 인메모리 `Map` 의존을 제거하고, Postgres 원자적 레이트리밋(`consume_rate_limit`) 및 웹훅 멱등성 원장(`maps_webhook_events`)을 사용한다 (`ADR-0038`) | **P0** |
+| FR-116 | **공통 안전 수집 코어 (`lib/shared/safe-http`)** | RFC 9309 `robots.txt` 파서, 사설 IP·DNS Rebinding 차단(`address-guard`), 리다이렉트 검증, 호스트 최소 간격 스로틀, 단일 `SCANNER_UA`를 단일 모듈로 통합해 모든 수집기가 공유한다 (`INV-5`, `ADR-0038`) | **P0** |
+| FR-117 | **단위 마스터 4종 식별자 교차 매핑 완비** | `unit_id_map` 및 해석기를 통해 `lg-*`, `AG-*`, 5자리 행정코드, 영문 슬러그를 양방향 변환하고 광역 16곳·기초 227곳(특례시 5곳 포함) 모집단 경계를 정합화한다 (`INV-1`, `ADR-0022`) | **P0** |
+| FR-118 | **`EVIDENCE.md` 단일 정본 파서 기반 공개 화면 동기화** | `/evidence`, `/prereg`, `/disclosure` 화면이 하드코딩 배열 대신 `docs/EVIDENCE.md` 정본 파서를 직접 참조해 주장 상태·기준 단위·반증 조건 불일치를 원천 방지한다 (`INV-11`, `INV-12`) | **P0** |
+| FR-119 | **공표 시점 방화벽(`2027-03`) 및 KRole 영구 폐기 응답** | 1차 공표 약속 시점(`2027-03`) 이전 실명 지자체 수치·SoV·컨설팅 배너 노출을 차단하고, 폐기 결정된 `/krole/*` 경로는 `HTTP 410 Gone`을 반환한다 (`INV-15`, `INV-17`, `ADR-0027`) | **P0** |
+| FR-120 | **시민 신고판 UUID 영속화 · 범위 제외 차단 · 연락처 파기** | 시민 신고·승격·측정 큐의 UUID 영속화를 완결하고, 접수 단계 범위 제외 차단(`INV-18`), 사람 검수 전 비공개 격리, 180일 경과 연락처 자동 마스킹을 집행한다 (`AGENTS.md` §5) | **P0** |
+| FR-121 | **공공 정본(`probe_*`) 리포지토리 및 창 상태 수식 보정** | 동결 세트 검증·무프롬프트 호출·회차별 적재(`probe_runs`/`probe_answers`/`probe_judgments`) 리포지토리를 구축하고, 주간 3회 규격에 맞게 4주 12회 창 상태(`소멸`·`미등장` 분리)를 산출한다 (`FR-85`) | **P0** |
+| FR-122 | **MAPS + AnswerRay 실DB 파이프라인 완결** | 워크스페이스·운영 콘솔을 실DB 신호·산출물·블라인드 판정 큐·프로브 실행기·결제 트랜잭션과 결합하고, 신호 수집 시 간극 원인 분해 및 전후 증명 연결을 자동 갱신한다 | **P0** |
+
+### 정동 프로브 Tier 및 외부 격차 서비스 API (ADR-0028 ~ ADR-0033)
+
+| # | 요구사항 | 상세 | 우선 |
+|---|---|---|---|
+| FR-123 | **정동 프로브 Tier (`affect-tier`) 및 공유 사전 등록** | K-Brand Lab(`kb_*`)과 로컬레이다(`kbl_local_*`) 층에 한해 규칙 기반(`judged_by = 'rule'`) 정동 4값(`match`·`mismatch`·`unspecified`·`unmeasurable`) 판정과 L2 이상 `vibespec` 정본, 공유 사전 등록 레지스트리(`preregistrations` 확장 및 `aem-rating-core@0.1` `C-15`)를 운영한다. 공공기관 층(`units`·`probe_*`)에는 적용하지 않는다 (`ADR-0028`~`0030`) | **P1** |
+| FR-124 | **격차·사전 등록·전후 측정·정정 서비스 API (`gap-service`)** | 외부 연계 시스템(`aem-pdl` 등)에 프로브·공유 사전 등록·전후 시계열·브랜드 정정 API(`/api/v1/*`)를 제공하되, 요청자 식별자는 30일 만료 요청 로그(`svc_requests`)에만 기록하고 도메인 테이블에는 저장하지 않으며 점수·순위 키를 거부한다 (`ADR-0031`~`0033`, `ADR-0037`) | **P1** |
+
 
 ---
 
 ## 08 · 데이터 모델 (요약)
 
-핵심 엔터티 8종. **측정 조건이 관측의 일부**라는 점이 이 모델의 특징이다. 전체 DDL은 [`SDD.md` §5](./SDD.md).
+핵심 엔터티 요약. **측정 조건이 관측의 일부**라는 점이 이 모델의 특징이다. 전체 DDL은 [`SDD.md` §5](./SDD.md) 및 `supabase/migrations/`.
 
 | 엔터티 | 주요 속성 | 비고 |
 |---|---|---|
@@ -414,9 +436,11 @@ A형은 존재 이유가 **투자유치와 대외 홍보 그 자체**다. 예산
 | `verdicts` | domain_id, 판정, 연속 주차, 공개 여부 | **2주 연속 승격분만** |
 | `observations` | unit_id, layer, method_version, 측정 조건 일체, 지명 4단계 집계, 무지명 등장 집계 | 조건 없으면 저장 불가 |
 | `item_results` | observation_id, question_id, 판정, 등장 순위 | Layer 3은 문항 단위, Layer 2는 집계만 |
-| `questions` | 원문, 정제본, unit_id, 분야, 승인 여부 | **핵심 자산.** 검수 통과 후에만 활용 |
-| `statements` / `corrections` | 단위 설명·반론 / 정정 요청 이력 | FR-22 · FR-23 |
+| `questions` / `theme_questions` | 시민 자유 질문(`questions`) 및 정책 테마 랩 정제 질문(`theme_questions`) | 네임스페이스 분리 (`ADR-0037`), 검수 통과분만 공개 |
+| `statements` / `corrections` | 공공 단위 설명·반론 / 공공 정정 요청 이력 | FR-22 · FR-23 |
 | `maps_page_signals` / `maps_page_signal_facts` | 승인된 MAPS 테넌트 등록 도메인의 렌즈 1 페이지 신호(robots 3분류·본문 지표·JSON-LD·해시, 본문·합산열 없음) 및 정본 값 3값 대조 | 추가 전용(`ADR-0034`~`0036`) |
+| `svc_requests` / `svc_corrections` / `prepost_*` | 외부 격차 서비스 요청 로그(30일 만료)·브랜드 정정·전후 측정 시계열 | 도메인 테이블 내 테넌트 식별자 비저장(`ADR-0031`~`0033`) |
+| `api_rate_limit_buckets` / `maps_webhook_events` | 서버리스 무상태 레이트리밋 버킷 및 결제 웹훅 멱등성 원장 | `service_role` 전용(`ADR-0038`) |
 
 > **저장하지 않는 것**
 >

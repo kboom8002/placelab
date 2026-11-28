@@ -38,10 +38,10 @@ export default function CitePage() {
           <div className="p-4 rounded-lg bg-emerald-50/60 border border-emerald-200">
             <strong>Layer 1 (기술 접근성 인용 시):</strong>
             <p className="mt-1 text-emerald-900">
-              &quot;2026-09-05 기준, kplacelab의 방법론 v1.0으로 측정한 결과, 전국 243개 자치단체 중 개방 N곳, 차단 N곳, 파일 없음 N곳, 판정 불가 N곳으로 나타났다.&quot;
+              &quot;2026-10-20 기준, 방법론 v1.0으로 측정한 결과, 광역 16곳 중 개방 N곳·차단 N곳·파일 없음 N곳·판정 불가 N곳, 기초 227곳 중 개방 N곳·차단 N곳·파일 없음 N곳·판정 불가 N곳으로 나타났다.&quot;
             </p>
             <span className="text-xs text-emerald-700 mt-1 block">
-              * 반드시 4가지 판정 수치를 모두 함께 표기해야 합니다.
+              * 모집단(광역 16 · 기초 227)을 합산하지 않고 분리하며, 4가지 판정 수치를 모두 함께 표기해야 합니다 (INV-1, INV-2).
             </span>
           </div>
 

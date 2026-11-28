@@ -1,0 +1,10 @@
+{
+  "correctionId": "cr_001",
+  "targetRef": "kb:brand_0423",
+  "claim": "2026-12 프로브에 쓰인 공식 콘텍츠 세트가 2026-11 리뉴얼 이전 자료였음을 알립니다. 최신 세트 참조를 첨부합니다.",
+  "evidenceRef": "https://example.brand/press/2026-11",
+  "requesterRole": "brand_owner",
+  "status": "received",
+  "submittedAt": "2027-01-20T00:00:00Z",
+  "decidedAt": null
+}

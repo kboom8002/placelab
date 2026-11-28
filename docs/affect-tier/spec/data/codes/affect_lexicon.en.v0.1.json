@@ -1,0 +1,348 @@
+{
+  "lexicon_version": "en.v0.1",
+  "language": "en",
+  "axis_schema_version": "5.0-candidate-1",
+  "status": "draft",
+  "entries": [
+    {
+      "term": "quiet",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "calm",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "serene",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "lively",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "buzzing",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "loud",
+      "mappings": [
+        {
+          "axis_key": "v2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "warm",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "cozy",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "cold",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "sleek",
+      "mappings": [
+        {
+          "axis_key": "s3",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "tidy",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "orderly",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "messy",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "eclectic",
+      "mappings": [
+        {
+          "axis_key": "s1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "spacious",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "crowded",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "dense",
+      "mappings": [
+        {
+          "axis_key": "s2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "novel",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "fresh",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "familiar",
+      "mappings": [
+        {
+          "axis_key": "d1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "restorative",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "relaxing",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "draining",
+      "mappings": [
+        {
+          "axis_key": "d2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "challenging",
+      "mappings": [
+        {
+          "axis_key": "d3",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "easygoing",
+      "mappings": [
+        {
+          "axis_key": "d3",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "artsy",
+      "mappings": [
+        {
+          "axis_key": "c1",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "practical",
+      "mappings": [
+        {
+          "axis_key": "c1",
+          "sign": "-",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "traditional",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "modern",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "vintage",
+      "mappings": [
+        {
+          "axis_key": "c2",
+          "sign": "+",
+          "strength": "weak"
+        }
+      ]
+    },
+    {
+      "term": "communal",
+      "mappings": [
+        {
+          "axis_key": "c3",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "solitary",
+      "mappings": [
+        {
+          "axis_key": "c3",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "pleasant",
+      "mappings": [
+        {
+          "axis_key": "v1",
+          "sign": "+",
+          "strength": "strong"
+        }
+      ]
+    },
+    {
+      "term": "gloomy",
+      "mappings": [
+        {
+          "axis_key": "v1",
+          "sign": "-",
+          "strength": "strong"
+        }
+      ]
+    }
+  ]
+}

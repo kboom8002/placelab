@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://answerbiz.kr/ns/contracts/common/VibeVector.schema.json",
+  "title": "VibeVector",
+  "description": "AEM-Vibe OS 공통 정동 좌표. 좌표는 항상 분포(mean, sd, n)이며 축 구조 버전을 명시한다. 단일값 좌표는 거부된다.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["axisSchemaVersion", "axes", "conformanceLevel"],
+  "properties": {
+    "axisSchemaVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+-(candidate|confirmed)-[0-9]+$", "description": "예: 5.0-candidate-12, 6.0-confirmed-9" },
+    "domainContext": { "type": "string", "enum": ["general", "wedding", "jeju-space", "cre", "beauty", "fnb", "content", "creator", "person", "dyad", "venue", "venue-seat", "product", "brand", "book"] },
+    "axes": {
+      "type": "object",
+      "description": "축 키 → 분포. 축 키 집합은 axisSchemaVersion이 정한다.",
+      "minProperties": 3,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["mean", "sd", "n"],
+        "properties": {
+          "mean": { "type": "number", "minimum": -1, "maximum": 1 },
+          "sd":   { "type": "number", "minimum": 0,  "maximum": 1 },
+          "n":    { "type": "integer", "minimum": 1 },
+          "source": { "type": "string", "enum": ["panel", "general_raters", "llm_calibrated", "physical", "fused", "self_declared", "design_value"] }
+        }
+      }
+    },
+    "conformanceLevel": { "type": "string", "enum": ["L1", "L2", "L3"], "description": "L1 자기선언/설계값, L2 측정, L3 제3자 검증" },
+    "measurementRef": { "type": "string", "description": "Measurement.schema.json 레코드 참조. L2 이상 필수(검증 규칙은 SHACL/validator)" },
+    "crosswalkApplied": { "type": "string", "description": "다른 축 체계에서 변환된 경우 변환 행렬 버전" }
+  }
+}

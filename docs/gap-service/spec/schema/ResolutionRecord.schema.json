@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://answerbiz.kr/ns/contracts/kpl/ResolutionRecord.schema.json",
+  "title": "ResolutionRecord",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "resolutionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "preregRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contractRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "outcome": {
+      "enum": [
+        "yes",
+        "no",
+        "void"
+      ]
+    },
+    "evidenceRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "aggregateOnly": {
+      "const": true
+    },
+    "aggregate": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "resolvedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "resolutionId",
+    "preregRef",
+    "contractRef",
+    "outcome",
+    "evidenceRef",
+    "aggregateOnly",
+    "resolvedAt"
+  ],
+  "not": {
+    "anyOf": [
+      {
+        "properties": {
+          "aggregate": {
+            "anyOf": [
+              {
+                "required": [
+                  "userId"
+                ]
+              },
+              {
+                "required": [
+                  "email"
+                ]
+              },
+              {
+                "required": [
+                  "phone"
+                ]
+              },
+              {
+                "required": [
+                  "name"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

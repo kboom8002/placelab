@@ -120,9 +120,28 @@ export default function ThemeLabSubmitPage() {
     }
   };
 
-  const handleSaveContext = () => {
-    // 맥락 보완 완료
-    setStep('done');
+  const handleSaveContext = async () => {
+    setLoading(true);
+    try {
+      if (submissionId) {
+        await fetch('/api/theme-lab/submissions', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            submissionId,
+            intendedTask: contextData.intendedTask,
+            blockedAt: contextData.blockedAt,
+            alreadyChecked: contextData.alreadyChecked,
+            resolutionStatus: contextData.resolutionStatus,
+          }),
+        });
+      }
+    } catch {
+      // 오프라인 환경에서도 완료 안내 화면으로 전환
+    } finally {
+      setLoading(false);
+      setStep('done');
+    }
   };
 
   return (

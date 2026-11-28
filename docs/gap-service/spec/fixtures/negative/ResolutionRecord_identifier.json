@@ -1,0 +1,13 @@
+{
+  "resolutionId": "rs_001",
+  "preregRef": "prereg_901",
+  "contractRef": "pdl:fc_001",
+  "outcome": "yes",
+  "evidenceRef": "kpl:prepost_77",
+  "aggregateOnly": true,
+  "aggregate": {
+    "userId": "u1",
+    "moved": true
+  },
+  "resolvedAt": "2027-04-16T00:00:00Z"
+}
