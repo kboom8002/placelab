@@ -108,10 +108,9 @@ const fallbackData: Preregistration[] = [
 ];
 
 export default async function PreregistrationsPage() {
-  const supabase = createClient();
-
   let preregistrations: Preregistration[] = [];
   try {
+    const supabase = createClient();
     const { data, error } = await supabase
       .from('preregistrations')
       .select('*')

@@ -11,6 +11,7 @@ import { ANSWERRAY_UI_COPY } from '@/lib/maps/signals/copy';
 import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
   const supabase = createClient();
