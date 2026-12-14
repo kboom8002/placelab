@@ -61,6 +61,17 @@ function sha256Hex(value: string): string {
   return crypto.createHash('sha256').update(value, 'utf8').digest('hex');
 }
 
+function getGapAdminClient() {
+  try {
+    return createAdminClient();
+  } catch {
+    throw new ServicePersistenceError(
+      '서비스 영속 원장 연결을 초기화할 수 없습니다 (K02)',
+      503
+    );
+  }
+}
+
 export type ProbeCallerContext =
   | string
   | {
@@ -593,7 +604,7 @@ export function createInMemoryServiceProbeStore(): ServiceProbeStore {
 export function createSupabaseServiceProbeStore(): ServiceProbeStore {
   return {
     async acceptProbeRequest(params) {
-      const admin = createAdminClient();
+      const admin = getGapAdminClient();
       const { data, error } = await admin.rpc('accept_service_probe_request', {
         p_request_id: params.requestId,
         p_caller_ref: params.opaqueCallerRef,
@@ -637,7 +648,7 @@ export function createSupabaseServiceProbeStore(): ServiceProbeStore {
     },
 
     async finalizeProbeJob(params) {
-      const admin = createAdminClient();
+      const admin = getGapAdminClient();
       const { error: jobErr } = await admin
         .from('svc_probe_jobs')
         .update({
@@ -694,7 +705,7 @@ export function createSupabaseServiceProbeStore(): ServiceProbeStore {
     },
 
     async getProbeJobForCaller(params) {
-      const admin = createAdminClient();
+      const admin = getGapAdminClient();
       const { data: reqRow } = await admin
         .from('svc_requests')
         .select('domain_ref')
@@ -794,7 +805,7 @@ export async function logSvcRequest(params: {
     return requestId;
   }
 
-  const admin = createAdminClient();
+  const admin = getGapAdminClient();
   const { error } = await admin.from('svc_requests').insert({
     request_id: requestId,
     requester_ref: params.callerRef,
@@ -1184,7 +1195,7 @@ export async function submitServicePrereg(
     };
   }
 
-  const admin = createAdminClient();
+  const admin = getGapAdminClient();
   const { error } = await admin.from('preregistrations').insert({
     id: preregId,
     title: parsed.title,
@@ -1244,7 +1255,7 @@ export async function recordServiceResolution(
     return { resolution: parsed, persisted: false };
   }
 
-  const admin = createAdminClient();
+  const admin = getGapAdminClient();
   const { data: targetRow } = await admin
     .from('preregistrations')
     .select('id')
@@ -1342,7 +1353,7 @@ export async function createPrepostSchedule(
       !process.env.VERCEL
     )
   ) {
-    const admin = createAdminClient();
+    const admin = getGapAdminClient();
     const { error } = await admin.from('prepost_schedules').insert({
       prepost_id: prepostId,
       target_type: parsed.targetType,
@@ -1417,7 +1428,7 @@ export async function submitServiceCorrection(
     };
   }
 
-  const admin = createAdminClient();
+  const admin = getGapAdminClient();
   const { error } = await admin.from('svc_corrections').insert({
     correction_id: parsed.correctionId,
     target_ref: parsed.targetRef,
@@ -1488,7 +1499,7 @@ export async function submitTopicExploration(
       !process.env.VERCEL
     )
   ) {
-    const admin = createAdminClient();
+    const admin = getGapAdminClient();
     const { error } = await admin.from('svc_topic_explorations').insert({
       exploration_id: explorationId,
       correlation_id: parsed.correlationId,
