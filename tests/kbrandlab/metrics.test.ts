@@ -1,7 +1,7 @@
 // tests/kbrandlab/metrics.test.ts
 // PRD v3 §16.4 가상 데이터 검수 시나리오 기반 지표 단위 테스트
 
-import { MetricsCalculator, RawSlotInput, ClaimVerificationInput } from '../../lib/kbrandlab/analysis/metrics';
+import { MetricsCalculator, DuplicateAdoptedSlotError, RawSlotInput, ClaimVerificationInput } from '../../lib/kbrandlab/analysis/metrics';
 
 export async function testMetricsCalculator() {
   console.log('--- [TEST] PRD v3 §16.4 지표 검수 가상 데이터 테스트 ---');
@@ -118,6 +118,28 @@ export async function testMetricsCalculator() {
     throw new Error(`M-16 실패: 기대값 -30.0%p, 실제 ${m16.gapPercentagePoints}%p`);
   }
   console.log(`  ✓ M-16 언어별 관찰 차이: ${m16.gapPercentagePoints}%p`);
+
+  // 10. K06 채택 슬롯 중복(200% 과대 산출) 거부 검증
+  const dupRow: RawSlotInput = {
+    slotId: 'dup-slot-1',
+    probeId: 'p1',
+    probeType: 'open',
+    language: 'ko',
+    rep: 1,
+    captureStatus: 'captured',
+    started: true,
+    semantic: 'substantive',
+  };
+  let dupRejected = false;
+  try {
+    MetricsCalculator.calcM01([dupRow, dupRow], 1);
+  } catch (err) {
+    dupRejected = err instanceof DuplicateAdoptedSlotError;
+  }
+  if (!dupRejected) {
+    throw new Error('K06 실패: 동일 slotId 중복 입력을 200%로 반환하거나 100%로 잘라 숨기지 않고 거부해야 합니다.');
+  }
+  console.log('  ✓ K06 채택 슬롯 중복 거부 검증 통과');
 
   console.log('🎉 PRD v3 §16.4 모든 수치 검수 테스트 완벽 통과!\n');
 }

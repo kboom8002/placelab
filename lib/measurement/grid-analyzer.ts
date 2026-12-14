@@ -12,6 +12,7 @@ import type {
   ActorRole,
   GridCellValue,
   OwnershipTier,
+  SupplyGap6Way,
 } from '@/lib/types/measurement-spec';
 
 export interface EvaluatedCellInput {
@@ -47,20 +48,109 @@ function defaultRoleApplicability(question: Question, role: ActorRole): boolean 
   return false;
 }
 
+export interface SupplyGapClassificationInput {
+  investigated: boolean;
+  sourceAccessible: boolean;
+  applicable: boolean;
+  sourcePresentInOrigin: boolean;
+  conditionSatisfiedInOrigin: boolean;
+  answerAccurate: boolean;
+  ownerVerified: boolean;
+}
+
+export interface SupplyGapClassificationResult {
+  status: SupplyGap6Way;
+  canCreateCorrectionRequest: boolean;
+  routeTo:
+    | 'bsw_investigation_queue'
+    | 'source_owner_correction'
+    | 'studio_republish'
+    | 'model_reobserve'
+    | 'closed';
+  reasonKo: string;
+}
+
 /**
- * 질문과 주체의 격자 생성 및 정본 부재/귀속 판정
+ * K05 §4: 공급 공백 6분류 판별기 (미조사 → 공급 공백 확정 자동 전환 금지).
+ */
+export function classifySupplyGap6Way(
+  input: SupplyGapClassificationInput
+): SupplyGapClassificationResult {
+  if (!input.investigated) {
+    return {
+      status: 'uninvestigated',
+      canCreateCorrectionRequest: false,
+      routeTo: 'bsw_investigation_queue',
+      reasonKo: '아직 원천 조사가 완료되지 않아 공급 공백으로 확정하지 않고 조사 대기함으로 보냅니다.',
+    };
+  }
+  if (!input.applicable) {
+    return {
+      status: 'not_applicable',
+      canCreateCorrectionRequest: false,
+      routeTo: 'closed',
+      reasonKo: '해당 단위에 적용되지 않는 문항입니다.',
+    };
+  }
+  if (!input.sourceAccessible) {
+    return {
+      status: 'source_inaccessible',
+      canCreateCorrectionRequest: false,
+      routeTo: 'bsw_investigation_queue',
+      reasonKo: '원문 출처 접근 불가 상태로 주장 지지 판정 및 정정 의뢰를 유보합니다.',
+    };
+  }
+  if (!input.sourcePresentInOrigin) {
+    return {
+      status: 'confirmed_absent',
+      canCreateCorrectionRequest: input.ownerVerified,
+      routeTo: input.ownerVerified ? 'source_owner_correction' : 'bsw_investigation_queue',
+      reasonKo: input.ownerVerified
+        ? '확인 범위 내 정본 원천 부재가 확인되어 소유 주체에게 보강 의뢰를 연결합니다.'
+        : '원천 부재로 보이나 소유 주체가 미상이어서 조사 대기함으로 보냅니다.',
+    };
+  }
+  if (!input.conditionSatisfiedInOrigin) {
+    return {
+      status: 'source_present_condition_missing',
+      canCreateCorrectionRequest: input.ownerVerified,
+      routeTo: input.ownerVerified ? 'studio_republish' : 'bsw_investigation_queue',
+      reasonKo: '원문은 존재하나 질문의 핵심 결정 조건(예외·시각·구분)이 누락되어 있습니다.',
+    };
+  }
+  if (!input.answerAccurate) {
+    return {
+      status: 'source_present_answer_wrong',
+      canCreateCorrectionRequest: false,
+      routeTo: 'model_reobserve',
+      reasonKo: '원문 조건은 충분하나 AI 답변이 오해·혼동하여 재관측 또는 표현 실험 대상으로 분류합니다.',
+    };
+  }
+  return {
+    status: 'source_present_answer_wrong',
+    canCreateCorrectionRequest: false,
+    routeTo: 'closed',
+    reasonKo: '원문과 답변 모두 확인되었습니다.',
+  };
+}
+
+/**
+ * 질문과 주체의 격자 생성 및 정본 부재/미조사 분리 판정 (K05 §4)
  */
 export function buildGrid(options: GridAnalyzeOptions): Grid {
   const gridId = `GRD-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${options.agencyHandle}-${Math.random().toString(36).slice(2, 8)}`;
   const inputMap = new Map<string, EvaluatedCellInput>();
+  const inspectedQuestions = new Set<string>();
 
   if (options.cellInputs) {
     for (const inp of options.cellInputs) {
       inputMap.set(`${inp.questionId}:${inp.actorRole}`, inp);
+      inspectedQuestions.add(inp.questionId);
     }
   }
 
   const rows: GridRow[] = options.questions.map((q) => {
+    const hasInspectionData = inspectedQuestions.has(q.id);
     const cells: GridCell[] = ALL_ROLES.map((role) => {
       const key = `${q.id}:${role}`;
       const found = inputMap.get(key);
@@ -73,7 +163,6 @@ export function buildGrid(options: GridAnalyzeOptions): Grid {
         };
       }
 
-      // 기본 판정: 해당 주체의 소관이 아니면 not_applicable, 소관인데 미발행이면 blank
       const isApplicable = defaultRoleApplicability(q, role);
       return {
         actor_role: role,
@@ -81,16 +170,25 @@ export function buildGrid(options: GridAnalyzeOptions): Grid {
       };
     });
 
-    // 행 판정: 정본 발행(published)이 하나라도 있으면 canon_present,
-    // 모든 칸이 공란(blank) 또는 해당없음(not_applicable)이면 canon_absent
+    // K05 §4: 조사칸(cellInputs)이 전혀 없거나 소유 주체가 'none' 인 경우
+    // 자동으로 확정 공급 공백(canon_absent + agency_hq)으로 귀속하지 않고 미조사로 보존한다.
+    if (!hasInspectionData || q.owner_role === 'none') {
+      return {
+        question_id: q.id,
+        cells,
+        row_verdict: 'uninvestigated',
+        inspection_status: 'uninvestigated',
+        investigation_queue: true,
+      };
+    }
+
     const hasPublished = cells.some((c) => c.value === 'published');
     const rowVerdict: 'canon_absent' | 'canon_present' = hasPublished
       ? 'canon_present'
       : 'canon_absent';
 
-    // 정본 부재 시에만 ownership 부여
     if (rowVerdict === 'canon_absent') {
-      const ownerRole = (q.owner_role === 'none' ? 'agency_hq' : q.owner_role) as Exclude<ActorRole, 'none'>;
+      const ownerRole = q.owner_role as Exclude<ActorRole, 'none'>;
       let tier: OwnershipTier = 'direct';
 
       if (ownerRole === 'affiliate') tier = 'affiliate';
@@ -101,6 +199,8 @@ export function buildGrid(options: GridAnalyzeOptions): Grid {
         question_id: q.id,
         cells,
         row_verdict: 'canon_absent',
+        inspection_status: 'confirmed_absent',
+        investigation_queue: false,
         ownership: {
           owner_role: ownerRole,
           tier,

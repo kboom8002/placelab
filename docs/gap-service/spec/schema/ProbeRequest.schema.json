@@ -24,7 +24,10 @@
         },
         "ref": {
           "type": "string",
-          "minLength": 1
+          "minLength": 1,
+          "not": {
+            "pattern": "^([Ll][Gg]|[Ss][Zz]|[Nn][Aa][Tt])-"
+          }
         }
       },
       "required": [
@@ -72,7 +75,9 @@
       "minItems": 1,
       "maxItems": 6,
       "items": {
-        "type": "string"
+        "type": "string",
+        "minLength": 1,
+        "pattern": "\\S"
       }
     },
     "languages": {
@@ -110,6 +115,9 @@
   "not": {
     "anyOf": [
       {
+        "required": [
+          "requestedOutputs"
+        ],
         "properties": {
           "requestedOutputs": {
             "contains": {

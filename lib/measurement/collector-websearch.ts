@@ -25,6 +25,8 @@ export interface WebSearchProfile {
   model_identifier: string;
   language: 'ko' | 'en';
   preamble: string;
+  /** true 이면 자연 발견 트랙: instructions(preamble)와 user_location 을 절대 보내지 않는다 (INV-13 · K04) */
+  natural_mode?: boolean;
   parameters: {
     reasoning_effort: 'low' | 'medium' | 'high';
     max_output_tokens: number;
@@ -48,7 +50,35 @@ export interface WebSearchJob {
 
 // ── 요청 조립 (순수 함수) ───────────────────────────────────────
 
+export function buildNaturalRequestParams(
+  profile: WebSearchProfile,
+  text: string
+): Record<string, unknown> {
+  const p = profile.parameters;
+  const params: Record<string, unknown> = {
+    model: profile.model_identifier,
+    input: text,
+    reasoning: { effort: p.reasoning_effort },
+    max_output_tokens: p.max_output_tokens,
+    tool_choice: p.tool_choice,
+    tools: [
+      {
+        type: 'web_search',
+        search_context_size: p.search_context_size,
+        // filters 및 user_location 을 넣지 않는다 — 자연 질문 오염 방지 (INV-13 · K04)
+      },
+    ],
+  };
+  if (p.include_sources) {
+    params.include = ['web_search_call.action.sources'];
+  }
+  return params;
+}
+
 export function buildRequestParams(profile: WebSearchProfile, text: string): Record<string, unknown> {
+  if (profile.natural_mode) {
+    return buildNaturalRequestParams(profile, text);
+  }
   const p = profile.parameters;
   const params: Record<string, unknown> = {
     model: profile.model_identifier,
@@ -169,16 +199,25 @@ export function extractBodyUrlsLocal(text: string): string[] {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+export interface CollectWebSearchOptions {
+  guard?: RunGuard;
+  /** K04: 상위 슬롯 매니저가 재시도를 통제할 때 'external' 로 넘겨 이중 재시도 곱셈을 방지한다 */
+  retryOwner?: 'collector' | 'external';
+}
+
 export async function collectWebSearchOnce(
   client: OpenAI,
   profile: WebSearchProfile,
   job: WebSearchJob,
+  options?: CollectWebSearchOptions,
 ): Promise<ResponseRecord> {
   const startedAt = new Date();
   const dateTag = startedAt.toISOString().slice(0, 10).replace(/-/g, '');
   const responseId = `RSP-${dateTag}-${job.questionId}-${profile.language}-${job.attempt}-${crypto.randomBytes(3).toString('hex')}`;
   const params = buildRequestParams(profile, job.text);
   const retries: Array<{ at: string; error: string }> = [];
+  const maxRetries = options?.retryOwner === 'external' ? 0 : profile.max_retries;
+  let attemptsSent = 0;
 
   const base = {
     response_id: responseId,
@@ -190,12 +229,58 @@ export async function collectWebSearchOnce(
     search_enabled: true,
   } as const;
 
-  for (let i = 0; i <= profile.max_retries; i++) {
+  for (let i = 0; i <= maxRetries; i++) {
+    if (options?.guard && options.guard.snapshot().calls + attemptsSent >= options.guard.maxCallsLimit) {
+      return {
+        ...base,
+        observed_at: new Date().toISOString(),
+        outcome: 'error',
+        raw_text: '',
+        body_urls: [],
+        citation_urls: [],
+        search_condition_label: 'unverified',
+        latency_ms: 0,
+        physical_attempts: attemptsSent,
+        incomplete_reason: 'budget_exhausted',
+        ...(retries.length ? { retries } : {}),
+        error_detail: `budget_exhausted:${options.guard.snapshot().calls + attemptsSent}/${options.guard.maxCallsLimit}`,
+      };
+    }
+
     const t0 = Date.now();
+    attemptsSent += 1;
     try {
       const resp = await (client as any).responses.create(params);
       const parsed = parseWebSearchResponse(resp);
       const bodyUrls = extractBodyUrlsLocal(parsed.text);
+
+      // K04: HTTP 200 성공 응답이지만 명시적 거부도 없이 빈 텍스트가 온 경우 answered 로 취급하지 않는다
+      if (!parsed.refused && parsed.text.trim() === '') {
+        const incReason =
+          parsed.unknownOutputTypes.length > 0 ? 'unrecognized_format' : 'empty_output';
+        return {
+          ...base,
+          observed_at: new Date().toISOString(),
+          outcome: 'error',
+          raw_text: '',
+          body_urls: [],
+          citation_urls: parsed.citationUrls,
+          model_returned: parsed.modelReturned,
+          search_condition_label: parsed.searchTriggered ? 'on_verified' : 'unverified',
+          search_triggered: parsed.searchTriggered,
+          search_calls: parsed.searchCalls,
+          usage: parsed.usage,
+          latency_ms: Date.now() - t0,
+          physical_attempts: attemptsSent,
+          incomplete_reason: incReason,
+          ...(retries.length ? { retries } : {}),
+          error_detail:
+            incReason === 'unrecognized_format'
+              ? `unrecognized_format:${parsed.unknownOutputTypes.join(',')}`
+              : 'empty_output',
+        };
+      }
+
       return {
         ...base,
         observed_at: new Date().toISOString(),
@@ -209,6 +294,7 @@ export async function collectWebSearchOnce(
         search_calls: parsed.searchCalls,
         usage: parsed.usage,
         latency_ms: Date.now() - t0,
+        physical_attempts: attemptsSent,
         ...(retries.length ? { retries } : {}),
         raw_hash: crypto.createHash('sha256').update(parsed.text).digest('hex'),
         ...(parsed.unknownOutputTypes.length
@@ -220,7 +306,7 @@ export async function collectWebSearchOnce(
       retries.push({ at: new Date().toISOString(), error: msg });
       const status = Number(err?.status);
       const retryable = !status || status === 408 || status === 409 || status === 429 || status >= 500;
-      if (!retryable || i === profile.max_retries) {
+      if (!retryable || i === maxRetries) {
         return {
           ...base,
           observed_at: new Date().toISOString(),
@@ -230,6 +316,8 @@ export async function collectWebSearchOnce(
           citation_urls: [],
           search_condition_label: 'unverified', // 호출이 완료되지 않아 발동 여부를 알 수 없다
           latency_ms: Date.now() - t0,
+          physical_attempts: attemptsSent,
+          incomplete_reason: 'transport_error',
           retries,
           error_detail: msg,
         };
@@ -272,9 +360,20 @@ export class RunGuard {
     this.baselineModel = cfg.pinnedModelReturned;
   }
 
-  /** 레코드를 하나 받을 때마다 호출. halt=true 이면 호출자가 즉시 멈추고 사유를 기록한다 */
+  get maxCallsLimit(): number {
+    return this.cfg.maxCalls;
+  }
+
+  /** 레코드를 하나 받을 때마다 호출. 물리 호출 횟수(physical_attempts)를 모두 반영하며 halt=true 이면 즉시 중단한다 */
   observe(r: ResponseRecord): GuardVerdict {
-    this.calls += 1;
+    const physicalCount =
+      typeof r.physical_attempts === 'number' && r.physical_attempts >= 0
+        ? r.physical_attempts
+        : r.outcome === 'error'
+          ? Math.max(1, r.retries?.length ?? 1)
+          : 1 + (r.retries?.length ?? 0);
+
+    this.calls += physicalCount;
     this.searchCalls += r.usage?.search_call_count ?? 0;
     if (r.outcome === 'error') this.errors += 1;
 

@@ -2,11 +2,18 @@
 // FR-124 · ADR-0032: 공유 사전 등록 레지스트리 등록 및 열람 API
 import { NextRequest, NextResponse } from 'next/server';
 import { getCanonicalPreregistrations } from '@/lib/governance/evidence-ledger';
-import { submitServicePrereg } from '@/lib/gap-service';
+import {
+  ServicePersistenceError,
+  submitServicePrereg,
+} from '@/lib/gap-service';
 import {
   consumeRateLimit,
   extractTrustedClientIp,
 } from '@/lib/security/rate-limit';
+import {
+  authenticateServiceCaller,
+  ServiceAuthError,
+} from '@/lib/security/service-caller-auth';
 
 export async function GET(req: NextRequest) {
   const ownerFilter = req.nextUrl.searchParams.get('owner_system');
@@ -35,11 +42,23 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    const caller = authenticateServiceCaller(req, ip);
     const body = await req.json();
-    const callerRef = req.headers.get('x-caller-ref')?.trim() || ip;
-    const saved = await submitServicePrereg(body, callerRef);
+    const saved = await submitServicePrereg(body, {
+      opaqueCallerRef: caller.opaqueCallerRef,
+      callerIdentityHash: caller.callerIdentityHash,
+    });
     return NextResponse.json({ ok: true, ...saved }, { status: 201 });
   } catch (err) {
+    if (err instanceof ServiceAuthError) {
+      return NextResponse.json(
+        { ok: false, code: err.code, error: err.message },
+        { status: err.statusCode }
+      );
+    }
+    if (err instanceof ServicePersistenceError) {
+      return NextResponse.json({ ok: false, error: err.message }, { status: err.statusCode });
+    }
     const message =
       err instanceof Error ? err.message : 'Invalid PreregSubmission';
     return NextResponse.json({ ok: false, error: message }, { status: 422 });

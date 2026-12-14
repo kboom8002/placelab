@@ -432,6 +432,7 @@ export async function testE2EGoldenScenarios() {
   assert(
     agreement.passesValidityGate &&
       agreement.exactAgreement >= 0.9 &&
+      agreement.cohensKappa !== null &&
       agreement.cohensKappa >= 0.85,
     `G-6: H3 2인 판정 일치도(Cohen's kappa=${agreement.cohensKappa}) 계산 실패`
   );

@@ -143,7 +143,7 @@ export default function MapsAdminConsolePage() {
             <div className="mt-4 rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-950 space-y-2">
               <div className="flex items-center justify-between font-bold">
                 <span>
-                  현재 Krippendorff&apos;s α = {snapshot.raterAgreement.alpha} (상태:{' '}
+                  현재 Krippendorff&apos;s α = {snapshot.raterAgreement.alpha ?? '산출 불가'} (상태:{' '}
                   {snapshot.raterAgreement.status})
                 </span>
                 <span>

@@ -25,6 +25,7 @@ import { testCommercialFirewallAndLocalRadar } from './firewall-commercial.test'
 import { testMapsInvariantsAndGoldenScenarios } from './maps-invariants.test';
 import { testAnswerRaySignals } from './answerray-signals.test';
 import { testMasterAdvancementSuite } from './master-advancement.test';
+import { testKplBswPreflightSuite } from './kpl-bsw-preflight.test';
 
 async function runAllInvariantTests() {
   console.log('====================================================');
@@ -59,6 +60,7 @@ async function runAllInvariantTests() {
     { name: 'ADR-0026/0027: MAPS 스튜디오 불변식(MAPS-INV-01~20) 및 8대 골든 시나리오(MG-1~MG-8) 검증', fn: testMapsInvariantsAndGoldenScenarios },
     { name: 'ADR-0034~0036: AnswerRay 페이지 신호(ARAY-INV-01~09) · 3값 진단 · 처방 실행물 검증', fn: testAnswerRaySignals },
     { name: 'FR-113~124 / ADR-0028~0038: 전사 아키텍처 고도화 · RBAC · safe-http · affect-tier · gap-service 종합 검증', fn: testMasterAdvancementSuite },
+    { name: 'FR-125~129 / ADR-0039~0041: BSW 연동 Preflight v1 (K01~K08 · X-03/04 · 통계 관문 · 주제 탐색) 검증', fn: testKplBswPreflightSuite },
   ];
 
 

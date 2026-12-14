@@ -29,6 +29,16 @@ export type MismatchCode = 'C0' | 'C1' | 'C2' | 'C3' | 'C4';
 
 export type GridCellValue = 'published' | 'partial' | 'not_applicable' | 'blank';
 
+export type GridRowVerdict = 'canon_absent' | 'canon_present' | 'uninvestigated';
+
+export type SupplyGap6Way =
+  | 'uninvestigated'
+  | 'source_inaccessible'
+  | 'not_applicable'
+  | 'confirmed_absent'
+  | 'source_present_condition_missing'
+  | 'source_present_answer_wrong';
+
 export type ProjectSlot =
   | 'existence'
   | 'location'
@@ -109,6 +119,9 @@ export interface ResponseRecord {
   latency_ms?: number;
   retries?: Array<{ at: string; error: string }>;
   raw_hash?: string;
+  // ── K04: 물리 시도 횟수 및 미완료 사유 분리 ──
+  physical_attempts?: number;
+  incomplete_reason?: 'empty_output' | 'unrecognized_format' | 'budget_exhausted' | 'transport_error';
 }
 
 // ── 4. 관측 (Observation) ───────────────────────────────────────
@@ -183,7 +196,9 @@ export interface GridOwnership {
 export interface GridRow {
   question_id: string;
   cells: GridCell[];
-  row_verdict: 'canon_absent' | 'canon_present';
+  row_verdict: 'canon_absent' | 'canon_present' | 'uninvestigated';
+  inspection_status?: SupplyGap6Way;
+  investigation_queue?: boolean;
   ownership?: GridOwnership;
 }
 

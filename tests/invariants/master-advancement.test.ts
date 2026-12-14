@@ -42,6 +42,7 @@ import {
   ProbeResultSchema,
   ResolutionRecordSchema,
   assertNoCausalClaims,
+  createInMemoryServiceProbeStore,
   createPrepostSchedule,
   executeServiceProbe,
   submitServiceCorrection,
@@ -148,8 +149,8 @@ export async function testMasterAdvancementSuite() {
   const ledger = loadEvidenceLedger();
   assert.strictEqual(
     ledger.claims.length,
-    16,
-    `docs/EVIDENCE.md 의 C-1..C-16 주장 16건이 모두 파싱되어야 한다 (실제: ${ledger.claims.length})`
+    17,
+    `docs/EVIDENCE.md 의 C-1..C-17 주장 17건이 모두 파싱되어야 한다 (실제: ${ledger.claims.length})`
   );
   assert.strictEqual(ledger.policyExceptions.length, 1, 'P-1 예외 결정 1건이 파싱되어야 한다');
   assert.strictEqual(getCanonicalPreregistrations().length, 6);
@@ -344,11 +345,17 @@ export async function testMasterAdvancementSuite() {
   }, /인과 단정 금지 표현/);
 
   // 서비스 실행기 도메인 출력 무결성 검증
-  const svcProbeOut = await executeServiceProbe(posProbeReq, 'caller:test');
+  const memStore = createInMemoryServiceProbeStore();
+  const svcProbeOut = await executeServiceProbe(posProbeReq, 'caller:test', {
+    store: memStore,
+  });
   assert.strictEqual(svcProbeOut.status, 'completed');
   assert.strictEqual('requester_ref' in svcProbeOut, false);
 
-  const svcPreregOut = await submitServicePrereg(posPreregSub, 'caller:test');
+  const svcPreregOut = await submitServicePrereg(posPreregSub, 'caller:test', {
+    allowLegacy32CharHash: true,
+    allowOfflineMemoryStore: true,
+  });
   assert.ok(svcPreregOut.preregId.startsWith('PREREG-SVC-'));
 
   const svcPrepostOut = await createPrepostSchedule(
@@ -357,17 +364,20 @@ export async function testMasterAdvancementSuite() {
       targetType: 'brand',
       targetRef: 'kb:brand_0423',
       baselineProbeId: svcProbeOut.probeId,
+      baselineObservedAt: '2027-01-01T00:00:00Z',
       publishedAt: '2027-01-15T00:00:00Z',
       schedule: 'quarterly',
     },
-    'caller:test'
+    'caller:test',
+    { allowOfflineMemoryStore: true }
   );
   assert.strictEqual(svcPrepostOut.series[0].slotLabel, 'before');
 
   const svcCorrOut = await submitServiceCorrection(
     posCorrection,
     'caller:test',
-    'pdl:p_001:corr:1'
+    'pdl:p_001:corr:1',
+    { allowOfflineMemoryStore: true }
   );
   assert.strictEqual(svcCorrOut.status, 'received');
 }

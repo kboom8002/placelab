@@ -13,8 +13,10 @@ export interface AgreementMetrics {
   n: number;
   /** 단순 일치율 (0~1) */
   exactAgreement: number;
-  /** Cohen's kappa (-1~1) */
-  cohensKappa: number;
+  /** Cohen's kappa (-1~1). 모든 평정이 단일 범주(pe=1, 기대 불일치=0)이면 산출 불가 null (K07) */
+  cohensKappa: number | null;
+  /** 단일 범주 집중으로 우연 일치 보정값이 산출 불가인지 여부 */
+  chanceCorrectionUndefined?: boolean;
   /** H3 타당도 기준 통과 여부 (단순 일치 >= 0.80 및 kappa >= 0.65) */
   passesValidityGate: boolean;
 }
@@ -46,7 +48,8 @@ export function computeInterRaterAgreement(pairs: readonly RaterPair[]): Agreeme
     return {
       n: 0,
       exactAgreement: 0,
-      cohensKappa: 0,
+      cohensKappa: null,
+      chanceCorrectionUndefined: true,
       passesValidityGate: false,
     };
   }
@@ -74,14 +77,27 @@ export function computeInterRaterAgreement(pairs: readonly RaterPair[]): Agreeme
     pe += pa * pb;
   }
 
-  const kappa = pe >= 1 ? 1 : (p0 - pe) / (1 - pe);
   const exactAgreement = Number(p0.toFixed(4));
+
+  // K07: 모든 판정이 단일 상수 범주에 집중(pe >= 1, 기대 불일치 0)되면 우연 일치 보정값을 산출할 수 없다
+  if (1 - pe <= 1e-12) {
+    return {
+      n,
+      exactAgreement,
+      cohensKappa: null,
+      chanceCorrectionUndefined: true,
+      passesValidityGate: false,
+    };
+  }
+
+  const kappa = (p0 - pe) / (1 - pe);
   const cohensKappa = Number(kappa.toFixed(4));
 
   return {
     n,
     exactAgreement,
     cohensKappa,
+    chanceCorrectionUndefined: false,
     passesValidityGate:
       exactAgreement >= MIN_EXACT_AGREEMENT && cohensKappa >= MIN_COHENS_KAPPA,
   };

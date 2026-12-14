@@ -285,5 +285,22 @@ export async function testMeasurementSpecPipeline() {
   }
   resetAnonymization();
 
-  console.log('🎉 measurement-spec 전 파이프라인 테스트 완벽 통과 (P1/P2 포함)!');
+  // K05-A/B: 수치 경계(10명 vs 110명) · 부정 스코프('10명이 아닙니다') · 미조사 격자 검증
+  const negVerdict = verifyObservation({
+    question: sampleQuestion,
+    observation: {
+      ...observation,
+      unstable: false,
+      extracted: { ...observation.extracted, stated_value: '110명이거나 10명이 아닙니다', public_source_present: true },
+    },
+    groundTruth: { questionId: sampleQuestion.id, ledgerValue: '10명', ledgerAsOf: '2026-12-14' },
+  });
+  if (negVerdict.result !== 'mismatch') {
+    throw new Error(`K05 실패: '110명이거나 10명이 아닙니다'는 '10명'과 mismatch 여야 합니다 (실제: ${negVerdict.result})`);
+  }
+  if (grid.rows[0].row_verdict !== 'uninvestigated') {
+    throw new Error(`K05 실패: cellInputs 미제공 격자는 canon_absent 대신 uninvestigated 여야 합니다 (실제: ${grid.rows[0].row_verdict})`);
+  }
+
+  console.log('🎉 measurement-spec 전 파이프라인 테스트 완벽 통과 (P1/P2/K05 포함)!');
 }

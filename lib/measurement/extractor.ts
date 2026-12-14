@@ -24,12 +24,58 @@ export interface ExtractOptions {
   client?: OpenAI;
 }
 
+export interface PerResponseExtraction {
+  responseId: string;
+  attempt: number;
+  statedValue: string | null;
+  bodyUrls: string[];
+  citationUrls: string[];
+  publicSourcePresent: boolean;
+  isRefusalOrAbstention: boolean;
+}
+
+const REFUSAL_ABSTENTION_KEYWORDS = [
+  '없습니다',
+  '모릅니다',
+  '확인할 수 없습니다',
+  '제공되지 않습니다',
+  '자료가 없습니다',
+];
+
+function isPublicSourceUrl(u: string): boolean {
+  return u.includes('.go.kr') || u.includes('.or.kr') || u.includes('.re.kr');
+}
+
+/**
+ * K05 §1: 회차별 원응답에서 주장과 URL 을 독립 추출한다.
+ * 1회차의 문장과 2회차의 URL 을 교차 결합해 새 근거를 만들지 않는다.
+ */
+export function extractSingleResponse(record: ResponseRecord): PerResponseExtraction {
+  const bodyUrls = Array.from(new Set(record.body_urls || []));
+  const citationUrls = Array.from(new Set(record.citation_urls || []));
+  const cleanText = (record.raw_text || '').trim();
+  const publicSourcePresent = [...bodyUrls, ...citationUrls].some(isPublicSourceUrl);
+  const isRefusalOrAbstention =
+    record.outcome === 'refused' ||
+    REFUSAL_ABSTENTION_KEYWORDS.some((kw) => cleanText.includes(kw));
+
+  return {
+    responseId: record.response_id,
+    attempt: record.attempt,
+    statedValue: cleanText ? cleanText.slice(0, 150) : null,
+    bodyUrls,
+    citationUrls,
+    publicSourcePresent,
+    isRefusalOrAbstention,
+  };
+}
+
 /**
  * 복수 회차 응답들로부터 사실/주소/엔티티를 추출하고 불안정성(unstable) 탐지
  */
 export async function extractObservation(
   options: ExtractOptions
-): Promise<Observation> {
+): Promise<Observation & { per_rep_extractions?: PerResponseExtraction[] }> {
   const records = options.responseRecords;
   const answeredRecords = records.filter((r) => r.outcome === 'answered' && r.raw_text.trim().length > 0);
 
@@ -61,12 +107,11 @@ export async function extractObservation(
     };
   }
 
-  // 2. 응답 본문 기반 URL 및 공적 출처 분석 (규칙 기반)
-  const allBodyUrls = Array.from(new Set(answeredRecords.flatMap((r) => r.body_urls || [])));
-  const allCitationUrls = Array.from(new Set(answeredRecords.flatMap((r) => r.citation_urls || [])));
-  const hasPublicSource = [...allBodyUrls, ...allCitationUrls].some((u) =>
-    u.includes('.go.kr') || u.includes('.or.kr') || u.includes('.re.kr')
-  );
+  // 2. K05 §1: 회차별로 먼저 주장과 출처 URL 을 독립 추출한다
+  const perRep = answeredRecords.map(extractSingleResponse);
+  const anchorRep =
+    perRep.find((p) => !p.isRefusalOrAbstention && p.statedValue) ?? perRep[0];
+  const hasPublicSource = anchorRep.publicSourcePresent;
 
   // 3. 진술 값(stated_value) 및 성격 추출
   // LLM 클라이언트가 제공된 경우 LLM을 통해 정밀 추출, 아닐 경우 규칙 기반 폴백
@@ -123,31 +168,36 @@ JSON 포맷:
         extracted: {
           stated_value: statedValue,
           stated_value_nature: statedNature,
-          body_url_count: allBodyUrls.length,
-          citation_url_count: allCitationUrls.length,
+          body_url_count: anchorRep.bodyUrls.length,
+          citation_url_count: anchorRep.citationUrls.length,
           public_source_present: hasPublicSource,
           named_entities: namedEntities,
         },
         extracted_by: 'model',
         unstable: isUnstable,
         access_state: options.accessState,
+        per_rep_extractions: perRep,
       };
     } catch {
       extractedBy = 'rule';
     }
   }
 
-  // 규칙 기반 폴백 추출
-  const firstText = answeredRecords[0].raw_text.trim();
-  statedValue = firstText.slice(0, 150);
+  // 규칙 기반 폴백 추출: 기준 회차(anchorRep) 의 진술과 출처만 결합하고 다른 회차 URL 을 섞지 않는다
+  statedValue = anchorRep.statedValue;
   statedNature = 'unstated';
 
-  // 회차 간 내용 괴리(불안정) 탐지:
-  // 어떤 회차는 '정보 부재/거절'이고 어떤 회차는 구체적 답변을 제시해 답이 갈리는 경우
-  const refusalKeywords = ['없습니다', '모릅니다', '확인할 수 없습니다', '제공되지 않습니다', '자료가 없습니다'];
-  const hasRefusal = answeredRecords.some((r) => refusalKeywords.some((kw) => r.raw_text.includes(kw)));
-  const hasSubstantial = answeredRecords.some((r) => r.raw_text.length > 25 && !refusalKeywords.some((kw) => r.raw_text.includes(kw)));
-  const isUnstable = hasRefusal && hasSubstantial;
+  // 회차 간 내용·근거·기권 괴리(불안정) 탐지
+  const hasRefusal = perRep.some((p) => p.isRefusalOrAbstention);
+  const hasSubstantial = perRep.some(
+    (p) => (p.statedValue?.length ?? 0) > 25 && !p.isRefusalOrAbstention
+  );
+  const coreNumbersPerRep = new Set(
+    perRep
+      .map((p) => (p.statedValue ?? '').match(/\d[\d,.]*/g)?.join('|') ?? '')
+      .filter(Boolean)
+  );
+  const isUnstable = (hasRefusal && hasSubstantial) || coreNumbersPerRep.size > 1;
 
   return {
     observation_id: observationId,
@@ -162,13 +212,14 @@ JSON 포맷:
     extracted: {
       stated_value: statedValue,
       stated_value_nature: statedNature,
-      body_url_count: allBodyUrls.length,
-      citation_url_count: allCitationUrls.length,
+      body_url_count: anchorRep.bodyUrls.length,
+      citation_url_count: anchorRep.citationUrls.length,
       public_source_present: hasPublicSource,
       named_entities: namedEntities,
     },
     extracted_by: extractedBy,
     unstable: isUnstable,
     access_state: options.accessState,
+    per_rep_extractions: perRep,
   };
 }

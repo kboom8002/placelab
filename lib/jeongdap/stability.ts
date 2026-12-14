@@ -14,6 +14,8 @@ import {
 export interface RepJudgment {
   s3FirstCitationOfficial: boolean;
   s4Label: string;
+  /** K07: 고유 회차 번호(1..9). 전달된 경우 중복 복제 회차를 안정으로 승격하지 않는다 */
+  rep?: number;
 }
 
 /**
@@ -28,13 +30,25 @@ export function isItemPrimarySuccess(s3Outcomes: boolean[]): boolean {
 }
 
 /**
- * 9회 블록 안정성 판정 (judge_auto.py L80-86):
- * 같은 인스턴스의 반복 판정 중 다수 (s3, s4) 쌍과 다른 횟수가 2회 이하이면 안정.
+ * 9회 블록 안정성 판정 (judge_auto.py L80-86, K07 · INV-8):
+ * - 최소 9회 이상의 독립 관측이 없으면(1회만 입력하거나 동일 rep 복제 시) 안정 확정(isStable=true)을 유보한다.
+ * - 9회 이상이면서 다수 (s3, s4) 쌍과 다른 횟수가 2회 이하이면 안정.
  */
 export function evaluateNineRunStability(judgments: RepJudgment[]) {
   if (judgments.length === 0) {
-    return { diffCount: 0, isStable: false };
+    return {
+      diffCount: 0,
+      isStable: false,
+      validCount: 0,
+      holdReason: 'no_observations' as const,
+    };
   }
+
+  const hasExplicitReps = judgments.some((j) => typeof j.rep === 'number');
+  const validUniqueReps = hasExplicitReps
+    ? new Set(judgments.map((j) => j.rep).filter((r): r is number => typeof r === 'number')).size
+    : judgments.length;
+
   const counts = new Map<string, number>();
   for (const j of judgments) {
     const key = `${j.s3FirstCitationOfficial}::${j.s4Label}`;
@@ -45,9 +59,21 @@ export function evaluateNineRunStability(judgments: RepJudgment[]) {
     if (c > maxModeCount) maxModeCount = c;
   });
   const diffCount = judgments.length - maxModeCount;
+
+  if (judgments.length < 9 || validUniqueReps < 9) {
+    return {
+      diffCount,
+      isStable: false,
+      validCount: validUniqueReps,
+      holdReason: 'insufficient_unique_reps' as const,
+    };
+  }
+
   return {
     diffCount,
     isStable: diffCount <= PANEL_STABILITY_MAX_DIFF_REPS,
+    validCount: validUniqueReps,
+    holdReason: null,
   };
 }
 

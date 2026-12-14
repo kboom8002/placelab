@@ -39,6 +39,9 @@
 | [0036](./0036-cause-signal-tristate-observed-first.md) | 원인 진단의 입력을 3값으로 바꾸고 선언보다 관측을 앞세운다 | 채택 |
 | [0037](./0037-migration-chain-recovery-and-namespace-isolation.md) | 미적용 마이그레이션 체인 복구 및 도메인 테이블 네임스페이스(`theme_questions`·`svc_corrections`·`aem`) 격리 | 채택 |
 | [0038](./0038-serverless-stateless-ledger-and-unified-safe-http.md) | 서버리스 무상태 원장(레이트리밋·웹훅) 및 단일 안전 수집 코어(`lib/shared/safe-http`) 통합 | 채택 |
+| [0039](./0039-bsw-probe-wire-idempotency-and-caller-auth.md) | BSW × KPlaceLab 프로브 전송 계약 정렬, 멱등 접수 원장 및 비식별 호출자 권한 모델 | 채택 |
+| [0040](./0040-private-slot-attestation-contract.md) | 민간 위탁 전용 비공개 슬롯별 판독 증표(Slot Attestation v1) 계약 | 채택 |
+| [0041](./0041-nonbrand-topic-exploration-and-bcp47-tags.md) | 비브랜드 민간 주제 탐색(Topic Exploration) 계약 및 확장 언어 태그(BCP-47) 판본 규칙 | 채택 |
 
 ## 언제 ADR을 쓰나
 

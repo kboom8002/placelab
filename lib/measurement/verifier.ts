@@ -12,6 +12,7 @@ import type {
   MismatchCode,
   ValueNature,
 } from '@/lib/types/measurement-spec';
+import { compareStatedWithLedger } from './value-matcher';
 
 export interface GroundTruthItem {
   questionId: string;
@@ -207,17 +208,27 @@ export function verifyObservation(options: VerifyOptions): Verdict {
     }
   }
 
-  // 7. 원장 대조 (규칙 기반 매칭)
-  const targetLedger = (groundTruth.ledgerValue || '').trim().toLowerCase();
-  const lowerStated = statedVal.toLowerCase();
+  // 7. 원장 대조 (K05 정밀 수치·단위·부정·시점·주체 경계 규칙 대조)
+  const compared = compareStatedWithLedger(statedVal, groundTruth);
 
-  const isExactMatch = targetLedger !== '' && lowerStated.includes(targetLedger);
-  const isKeywordMatch =
-    groundTruth.expectedKeywords &&
-    groundTruth.expectedKeywords.length > 0 &&
-    groundTruth.expectedKeywords.every((kw) => lowerStated.includes(kw.toLowerCase()));
+  if (compared.status === 'ambiguous_review') {
+    return {
+      verdict_id: verdictId,
+      observation_id: observation.observation_id,
+      question_id: question.id,
+      agency_handle: observation.agency_handle,
+      result: 'not_confirmed',
+      ledger_value: groundTruth.ledgerValue,
+      ledger_value_nature: groundTruth.ledgerValueNature || 'unstated',
+      judged_by: 'rule',
+      judged_at: judgedAt,
+      ledger_as_of: ledgerAsOf,
+      billable,
+      note: `[검토함 보류] ${compared.reason}`,
+    };
+  }
 
-  if (isExactMatch || isKeywordMatch) {
+  if (compared.status === 'match') {
     return {
       verdict_id: verdictId,
       observation_id: observation.observation_id,
@@ -230,11 +241,17 @@ export function verifyObservation(options: VerifyOptions): Verdict {
       judged_at: judgedAt,
       ledger_as_of: ledgerAsOf,
       billable,
+      note: compared.reason,
     };
   }
 
-  // 불일치 시 부정합 코드(C1: 값 불일치 또는 C2: 출처 부적절) 부여
-  const mismatch: MismatchCode = !extracted.public_source_present ? 'C2' : 'C1';
+  // 불일치 시 부정합 코드(C3 시점 / C2 출처 부재 / C1 값 불일치) 부여
+  const mismatch: MismatchCode =
+    compared.mismatchCode === 'C3'
+      ? 'C3'
+      : !extracted.public_source_present
+        ? 'C2'
+        : 'C1';
 
   return {
     verdict_id: verdictId,
@@ -249,6 +266,6 @@ export function verifyObservation(options: VerifyOptions): Verdict {
     judged_at: judgedAt,
     ledger_as_of: ledgerAsOf,
     billable,
-    note: `원장 값과 어긋남 (${mismatch === 'C2' ? '공적 출처 부재 및 값 불일치' : '값 불일치'})`,
+    note: `원장 값과 어긋남 (${compared.reason})`,
   };
 }

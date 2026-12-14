@@ -92,15 +92,19 @@ export class SlotManager {
       }
 
       slot.attemptsCount++;
+      // K04: 재시도 책임은 SlotManager 단일 주체가 가지며 어댑터 내부 중복 재시도를 비활성화한다
       const result = await adapter.execute(prompt, {
         model: slot.model,
         searchGrounding: slot.searchGrounding,
-      });
+        disableInternalRetry: true,
+        maxRetries: 0,
+      } as Parameters<ProviderAdapter['execute']>[1]);
 
       costTracker.addCost(result.costUsd);
 
-      if (result.errorCode) {
-        // 일시적 오류(500, 429 등)일 때만 재시도
+      if (result.errorCode || result.rawResponse.trim() === '') {
+        const effectiveError = result.errorCode ?? 'empty_output';
+        // 일시적 오류(500, 429 등) 또는 빈 출력일 때 한도 내 재시도 후 미수집(technical_failed) 처리
         slot.finalAttempt = {
           attemptNumber: attemptNum,
           rawResponse: '',
@@ -108,7 +112,7 @@ export class SlotManager {
           latencyMs: result.latencyMs,
           costUsd: result.costUsd,
           citedUrls: [],
-          errorCode: result.errorCode,
+          errorCode: effectiveError,
         };
 
         if (attemptNum <= MAX_RETRIES) {

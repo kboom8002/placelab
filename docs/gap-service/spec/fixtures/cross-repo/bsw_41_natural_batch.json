@@ -1,0 +1,26 @@
+{
+  "fixture_version": "1.0",
+  "description": "K01/X-04 양방향 교차 계약 검증용 BSW 41문항 자연 배치 (40+1 분할) 합성 픽스처. 실명 고객/테넌트/정답 힌트 비포함.",
+  "baseCorrelationId": "xrepo:bsw-kpl:natural-41",
+  "target": {
+    "type": "content_set",
+    "ref": "demo:set"
+  },
+  "models": [
+    "demo-model"
+  ],
+  "expectedBatches": 2,
+  "expectedBatchSizes": [
+    40,
+    1
+  ],
+  "sampleSlot": {
+    "slotId": "sagye-en-slot-01",
+    "panel": "panel-sagye-demo",
+    "question": "Can I enter at 4:30 pm on Saturday?",
+    "language": "en",
+    "track": "natural",
+    "target_url": "https://withheld.example.invalid/must-be-stripped",
+    "rubric": "WITHHELD_INTERNAL_RUBRIC_MUST_NOT_PASS_WIRE"
+  }
+}

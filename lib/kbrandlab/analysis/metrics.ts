@@ -39,6 +39,45 @@ export interface DescriptionDiffInput {
   status: 'match' | 'omission' | 'different' | 'indeterminate';
 }
 
+export class DuplicateAdoptedSlotError extends Error {
+  constructor(
+    public readonly duplicateSlotIds: string[],
+    public readonly metricId: string
+  ) {
+    super(
+      `[${metricId}] 채택 슬롯 중복(${duplicateSlotIds.join(', ')})이 감지되었습니다. 집계 전 유일성을 검증해야 하며 100%로 잘라 숨기지 않습니다 (K06)`
+    );
+    this.name = 'DuplicateAdoptedSlotError';
+  }
+}
+
+export class PlannedDenominatorExceededError extends Error {
+  constructor(
+    public readonly numerator: number,
+    public readonly plannedCount: number,
+    public readonly metricId: string
+  ) {
+    super(
+      `[${metricId}] 유효 채택/수집 수(${numerator})가 계획 슬롯 수(${plannedCount})를 초과할 수 없습니다 (K03 · K06)`
+    );
+    this.name = 'PlannedDenominatorExceededError';
+  }
+}
+
+function assertUniqueSlotIds(slots: readonly RawSlotInput[], metricId: string): void {
+  const seen = new Set<string>();
+  const duplicates: string[] = [];
+  for (const s of slots) {
+    if (seen.has(s.slotId)) {
+      duplicates.push(s.slotId);
+    } else {
+      seen.add(s.slotId);
+    }
+  }
+  if (duplicates.length > 0) {
+    throw new DuplicateAdoptedSlotError(Array.from(new Set(duplicates)), metricId);
+  }
+}
 function makeRatio(id: string, name: string, numerator: number, denominator: number, notes?: string): MetricRatio {
   if (denominator === 0) {
     return {
@@ -66,10 +105,14 @@ function makeRatio(id: string, name: string, numerator: number, denominator: num
 
 export class MetricsCalculator {
   /**
-   * M-01: 수집 완료율 = N_cap / N_plan
+   * M-01: 수집 완료율 = N_cap / N_plan (채택 슬롯 유일성 강제, 초과 시 거부)
    */
   static calcM01(slots: RawSlotInput[], plannedCount: number): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-01');
     const nCap = slots.filter((s) => s.captureStatus === 'captured').length;
+    if (plannedCount > 0 && nCap > plannedCount) {
+      throw new PlannedDenominatorExceededError(nCap, plannedCount, 'M-01');
+    }
     return makeRatio('M-01', '수집 완료율', nCap, plannedCount);
   }
 
@@ -77,6 +120,7 @@ export class MetricsCalculator {
    * M-02: 기술 성공률 = N_cap / N_started (슬롯 기준, 시도 횟수가 아님)
    */
   static calcM02(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-02');
     const nStarted = slots.filter((s) => s.started).length;
     const nCap = slots.filter((s) => s.captureStatus === 'captured').length;
     return makeRatio('M-02', '기술 성공률', nCap, nStarted, '슬롯 기준 집계 (재시도 요청 수 제외)');
@@ -86,6 +130,7 @@ export class MetricsCalculator {
    * M-03: 실질 답변률 = substantive 슬롯 수 / N_cap
    */
   static calcM03(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-03');
     const captured = slots.filter((s) => s.captureStatus === 'captured');
     const substantive = captured.filter((s) => s.semantic === 'substantive').length;
     return makeRatio('M-03', '실질 답변률', substantive, captured.length);
@@ -96,6 +141,7 @@ export class MetricsCalculator {
    * N_answer = substantive 또는 insufficient 슬롯
    */
   static calcM04(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-04');
     const nAnswer = slots.filter(
       (s) => s.captureStatus === 'captured' && (s.semantic === 'substantive' || s.semantic === 'insufficient')
     );
@@ -107,6 +153,7 @@ export class MetricsCalculator {
    * M-05: 전체 수집 대비 언급률 = 브랜드 언급 수 / N_cap
    */
   static calcM05(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-05');
     const captured = slots.filter((s) => s.captureStatus === 'captured');
     const nAnswer = captured.filter(
       (s) => s.semantic === 'substantive' || s.semantic === 'insufficient'
@@ -119,6 +166,7 @@ export class MetricsCalculator {
    * M-06: 추천 응답률 = open 질문 N_answer 중 대상 브랜드 추천 수 / open 질문 N_answer
    */
   static calcM06(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-06');
     const openAnswer = slots.filter(
       (s) =>
         s.probeType === 'open' &&
@@ -174,6 +222,7 @@ export class MetricsCalculator {
    * M-09: 공식 채널 인용률
    */
   static calcM09(slots: RawSlotInput[]): MetricRatio {
+    assertUniqueSlotIds(slots, 'M-09');
     const nAnswer = slots.filter(
       (s) => s.captureStatus === 'captured' && (s.semantic === 'substantive' || s.semantic === 'insufficient')
     );
@@ -185,6 +234,7 @@ export class MetricsCalculator {
    * M-10: 출처 도메인별 인용 비중
    */
   static calcM10(slots: RawSlotInput[]): Record<string, MetricRatio> {
+    assertUniqueSlotIds(slots, 'M-10');
     const domainCounts: Record<string, number> = {};
     let totalDomainHits = 0;
 

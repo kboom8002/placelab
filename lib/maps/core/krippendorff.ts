@@ -5,13 +5,14 @@
 import { KRIPPENDORFF_THRESHOLDS } from './constants';
 
 export interface KrippendorffResult {
-  alpha: number;
+  alpha: number | null;
   observedDisagreement: number;
   expectedDisagreement: number;
   itemCount: number;
   totalPairableValues: number;
   status: 'confirmed' | 'tentative' | 'retrain_required';
   publishAllowed: boolean;
+  chanceCorrectionUndefined?: boolean;
   recommendationKo: string;
 }
 
@@ -31,13 +32,14 @@ export function computeKrippendorffAlpha(
   const validUnits = ratingsByItem.filter((u) => u.length >= 2);
   if (validUnits.length === 0) {
     return {
-      alpha: 0,
+      alpha: null,
       observedDisagreement: 1,
       expectedDisagreement: 1,
       itemCount: 0,
       totalPairableValues: 0,
       status: 'retrain_required',
       publishAllowed: false,
+      chanceCorrectionUndefined: true,
       recommendationKo: '2인 이상 교차 판정된 표본이 없습니다.',
     };
   }
@@ -86,13 +88,23 @@ export function computeKrippendorffAlpha(
   const expectedDisagreement =
     totalN > 1 ? expectedDisagreePairs / (totalN * (totalN - 1)) : 0;
 
-  let alpha = 1;
-  if (expectedDisagreement > 0) {
-    alpha = 1 - observedDisagreement / expectedDisagreement;
-  } else if (observedDisagreement > 0) {
-    alpha = 0;
+  // K07: 단일 상수 범주만 존재하여 기대 불일치(De)가 0이면 α 를 산출할 수 없으므로 승격·발행을 보류한다
+  if (expectedDisagreement <= 1e-12) {
+    return {
+      alpha: null,
+      observedDisagreement: Number(observedDisagreement.toFixed(4)),
+      expectedDisagreement: 0,
+      itemCount: validUnits.length,
+      totalPairableValues: totalN,
+      status: 'retrain_required',
+      publishAllowed: false,
+      chanceCorrectionUndefined: true,
+      recommendationKo:
+        '모든 판정이 단일 범주에 집중되어 기대 불일치가 0이므로 우연 일치 보정값(α)을 산출할 수 없습니다. 재표집 후 판정해야 합니다.',
+    };
   }
 
+  const alpha = 1 - observedDisagreement / expectedDisagreement;
   const roundedAlpha = Number(alpha.toFixed(4));
 
   if (roundedAlpha >= KRIPPENDORFF_THRESHOLDS.MIN_CONFIRMED) {

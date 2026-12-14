@@ -341,7 +341,8 @@ export async function testMapsInvariantsAndGoldenScenarios() {
     ['fabricated', 'honest_unknown'],
   ]);
   assert(
-    lowAlpha.alpha < 0.667 &&
+    lowAlpha.alpha !== null &&
+      lowAlpha.alpha < 0.667 &&
       lowAlpha.status === 'retrain_required' &&
       lowAlpha.publishAllowed === false,
     'MG-6/MAPS-INV-14 실패: α < 0.667 일 때 발행이 차단(publishAllowed=false)되어야 합니다'

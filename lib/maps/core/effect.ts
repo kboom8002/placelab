@@ -82,7 +82,33 @@ export function estimateMapsEffect(
   const modelUpdateDetected = Boolean(suspectedCanary);
   const modelUpdateEventAt = suspectedCanary?.checkedAtIso ?? null;
 
-  // 1. 대조군 부재 시 인과 주장 차단
+  // 1. 사전·사후 기준선 분모 0 또는 대조군 부재 시 인과 주장 차단 (K07 · MAPS-INV-07)
+  if (treated.preDenominator <= 0 || treated.postDenominator <= 0) {
+    return {
+      status: 'exploratory_no_control',
+      effectClaimAllowed: false,
+      modelUpdateDetected,
+      modelUpdateEventAt,
+      treatedPreRate,
+      treatedPostRate,
+      treatedDelta,
+      controlPreRate: null,
+      controlPostRate: null,
+      controlDelta: null,
+      didNetEffect: null,
+      ci95Low: null,
+      ci95High: null,
+      timelineSegments: [
+        {
+          segmentLabel: '사전·사후 기준선 분모 0 (비교 불가)',
+          note: '개입군의 개입 전 또는 개입 후 분모가 0이므로 효과를 산출하거나 주장할 수 없습니다.',
+        },
+      ],
+      interpretationKo:
+        '개입군의 사전 또는 사후 관측 분모가 0이므로 기준선 변화 및 개입 효과를 산출·주장하지 않습니다 (K07).',
+    };
+  }
+
   if (
     !control ||
     control.preDenominator <= 0 ||

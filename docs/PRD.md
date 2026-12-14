@@ -420,6 +420,16 @@ A형은 존재 이유가 **투자유치와 대외 홍보 그 자체**다. 예산
 | FR-123 | **정동 프로브 Tier (`affect-tier`) 및 공유 사전 등록** | K-Brand Lab(`kb_*`)과 로컬레이다(`kbl_local_*`) 층에 한해 규칙 기반(`judged_by = 'rule'`) 정동 4값(`match`·`mismatch`·`unspecified`·`unmeasurable`) 판정과 L2 이상 `vibespec` 정본, 공유 사전 등록 레지스트리(`preregistrations` 확장 및 `aem-rating-core@0.1` `C-15`)를 운영한다. 공공기관 층(`units`·`probe_*`)에는 적용하지 않는다 (`ADR-0028`~`0030`) | **P1** |
 | FR-124 | **격차·사전 등록·전후 측정·정정 서비스 API (`gap-service`)** | 외부 연계 시스템(`aem-pdl` 등)에 프로브·공유 사전 등록·전후 시계열·브랜드 정정 API(`/api/v1/*`)를 제공하되, 요청자 식별자는 30일 만료 요청 로그(`svc_requests`)에만 기록하고 도메인 테이블에는 저장하지 않으며 점수·순위 키를 거부한다 (`ADR-0031`~`0033`, `ADR-0037`) | **P1** |
 
+### BSW 연동 Preflight v1 · 원자적 프로브 원장 · 정밀 판독 · 주제 탐색 (ADR-0039 ~ ADR-0041)
+
+| # | 요구사항 | 상세 | 우선 |
+|---|---|---|---|
+| FR-125 | **민간 프로브 계약 동치 · 서비스 신원 인증 · 원자적 접수 원장** | `ProbeRequest` JSON Schema와 Zod 런타임 검증기를 100% 일치시키고, 호출자 비밀키(`Authorization`)와 비식별 요청 참조(`x-caller-ref`)를 분리하며, 동일 의뢰 지문에 단일 `probeId`를 원자적으로 발급·조회·웹훅 통지한다 (`K01`, `K02`, `ADR-0039`) | **P0** |
+| FR-126 | **민간 비공개 슬롯 판독 증표 및 동결 참조 패널 해석** | `ProbeResult v1` 스키마를 보존한 채 승인된 민간 호출자에 한해 슬롯별 5묶음 판독 증표(`execution`, `adoption`, `search_and_sources`, `content`, `source_control`)를 제공하고, 참조 패널(`probeSet.ref`)을 실행 전 완전 해석한다 (`K03`, `K06`, `ADR-0040`) | **P0** |
+| FR-127 | **무주입 자연 수집 · 물리 호출 예산 통제 · 정밀 사실/공백 판독** | 자연 질문 요청에서 안내문·목표 URL·루브릭·위치를 제거하고, 전송 시점 물리 호출 예산 예약과 비정상/기권 응답 4분류, 회차별 독립 추출, 수치·단위·부정·시점 경계 대조 및 6분류 공급 공백 판정을 수행한다 (`K04`, `K05`, `INV-13`) | **P0** |
+| FR-128 | **사전 등록 영속 검증 · 기준선 시점 검증 · 통계 승격 관문** | PAP SHA-256(64자) 정합성 및 계약별 해소 영속성을 보장하고, 게재 이전 실측 기준선 존재 검증과 9회 반복·기대불일치 0·처리군 사전 분모 0에 대한 통계 승격 차단 관문을 강제한다 (`K07`, `INV-8`, `INV-11`) | **P0** |
+| FR-129 | **비공개 프로브 운영 관제 콘솔 및 비브랜드 주제 탐색 계약** | 운영자용 프로브 상태·미완료 사유·후속 조치 결정 콘솔을 제공하고, 공공 단위와 완전히 분리된 민간 비브랜드 주제 탐색(`topic_exploration`) 계약을 판본 분리하여 제공한다 (`K08`, `ADR-0041`) | **P1** |
+
 
 ---
 
@@ -440,6 +450,7 @@ A형은 존재 이유가 **투자유치와 대외 홍보 그 자체**다. 예산
 | `statements` / `corrections` | 공공 단위 설명·반론 / 공공 정정 요청 이력 | FR-22 · FR-23 |
 | `maps_page_signals` / `maps_page_signal_facts` | 승인된 MAPS 테넌트 등록 도메인의 렌즈 1 페이지 신호(robots 3분류·본문 지표·JSON-LD·해시, 본문·합산열 없음) 및 정본 값 3값 대조 | 추가 전용(`ADR-0034`~`0036`) |
 | `svc_requests` / `svc_corrections` / `prepost_*` | 외부 격차 서비스 요청 로그(30일 만료)·브랜드 정정·전후 측정 시계열 | 도메인 테이블 내 테넌트 식별자 비저장(`ADR-0031`~`0033`) |
+| `svc_probe_jobs` / `svc_probe_slots` / `svc_probe_attempts` / `svc_frozen_probe_sets` / `svc_webhook_outbox` / `prereg_contract_resolutions` / `svc_topic_explorations` | 원자적 멱등 프로브 원장·동결 참조 패널·슬롯별 비공개 증표·계약별 해소·비브랜드 주제 탐색 | 요청자/테넌트 식별자 비저장(`ADR-0039`~`0041`) |
 | `api_rate_limit_buckets` / `maps_webhook_events` | 서버리스 무상태 레이트리밋 버킷 및 결제 웹훅 멱등성 원장 | `service_role` 전용(`ADR-0038`) |
 
 > **저장하지 않는 것**
