@@ -3,7 +3,10 @@
 // 승인된 민간 의뢰 전용 비공개 슬롯 판독 증표 조회 API (원문·테넌트·주문·예산·공공기관 단위 0건)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getServiceProbeStatusForCaller } from '@/lib/gap-service';
+import {
+  getServiceProbeStatusForCaller,
+  ServicePersistenceError,
+} from '@/lib/gap-service';
 import { extractTrustedClientIp } from '@/lib/security/rate-limit';
 import {
   authenticateServiceCaller,
@@ -53,6 +56,12 @@ export async function GET(
     if (err instanceof ServiceAuthError) {
       return NextResponse.json(
         { ok: false, code: err.code, error: err.message },
+        { status: err.statusCode }
+      );
+    }
+    if (err instanceof ServicePersistenceError) {
+      return NextResponse.json(
+        { ok: false, error: err.message },
         { status: err.statusCode }
       );
     }

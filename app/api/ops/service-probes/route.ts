@@ -6,9 +6,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { hasAnyRole, OPS_ROLES, parseAppRoles } from '@/lib/auth/roles';
 import { OPS_WRITE_ROLES } from '@/lib/auth/route-policy';
+import { ServicePersistenceError } from '@/lib/gap-service';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
+
+function getOpsAdminClient() {
+  try {
+    return createAdminClient();
+  } catch {
+    throw new ServicePersistenceError(
+      '운영 관제 영속 원장 연결을 초기화할 수 없습니다 (K08)',
+      503
+    );
+  }
+}
 
 const TriageUpdateSchema = z
   .object({
@@ -40,7 +52,7 @@ export async function GET() {
   }
 
   try {
-    const admin = createAdminClient();
+    const admin = getOpsAdminClient();
     const [{ data: jobs }, { data: explorations }] = await Promise.all([
       admin
         .from('svc_probe_jobs')
@@ -75,6 +87,9 @@ export async function GET() {
       explorations: explorations ?? [],
     });
   } catch (err) {
+    if (err instanceof ServicePersistenceError) {
+      return NextResponse.json({ ok: false, error: err.message }, { status: err.statusCode });
+    }
     const message = err instanceof Error ? err.message : 'Service probe ops query failed';
     return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
@@ -96,7 +111,7 @@ export async function PATCH(req: NextRequest) {
 
   try {
     const parsed = TriageUpdateSchema.parse(await req.json());
-    const admin = createAdminClient();
+    const admin = getOpsAdminClient();
     const { data: updated, error } = await admin
       .from('svc_probe_jobs')
       .update({
@@ -121,6 +136,9 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ ok: true, job: updated });
   } catch (err) {
+    if (err instanceof ServicePersistenceError) {
+      return NextResponse.json({ ok: false, error: err.message }, { status: err.statusCode });
+    }
     const message = err instanceof Error ? err.message : 'Invalid triage payload';
     return NextResponse.json({ ok: false, error: message }, { status: 400 });
   }

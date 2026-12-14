@@ -3,7 +3,10 @@
 // 비동기 접수 프로브 상태 조회 API (원 의뢰 callerIdentityHash 소유권 검증 필수)
 
 import { NextRequest, NextResponse } from 'next/server';
-import { getServiceProbeStatusForCaller } from '@/lib/gap-service';
+import {
+  getServiceProbeStatusForCaller,
+  ServicePersistenceError,
+} from '@/lib/gap-service';
 import { extractTrustedClientIp } from '@/lib/security/rate-limit';
 import {
   authenticateServiceCaller,
@@ -62,6 +65,12 @@ export async function GET(
     if (err instanceof ServiceAuthError) {
       return NextResponse.json(
         { ok: false, code: err.code, error: err.message },
+        { status: err.statusCode }
+      );
+    }
+    if (err instanceof ServicePersistenceError) {
+      return NextResponse.json(
+        { ok: false, error: err.message },
         { status: err.statusCode }
       );
     }

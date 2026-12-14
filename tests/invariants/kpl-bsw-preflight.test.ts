@@ -24,8 +24,10 @@ import {
   reconcileX03Window,
   type X03PlannedSlot,
 } from '../../lib/gap-service/x03-reconciler';
+import { NextRequest } from 'next/server';
 import {
   ServiceAuthError,
+  authenticateServiceCaller,
   validateOpaqueCallerRef,
 } from '../../lib/security/service-caller-auth';
 import { extractObservation } from '../../lib/measurement/extractor';
@@ -500,4 +502,52 @@ export async function testKplBswPreflightSuite() {
     { allowOfflineMemoryStore: true }
   );
   assert.strictEqual(kfoodExp.selfCitationApplicability, 'not_applicable');
+
+  // Step 1 하드닝 검증 (K01 프로덕션 fail-closed · K03 미해결 참조 사유 영속 보존)
+  const prevVercelEnv = process.env.VERCEL_ENV;
+  const prevSvcKeys = process.env.KPL_SERVICE_API_KEYS;
+  try {
+    process.env.VERCEL_ENV = 'production';
+    delete process.env.KPL_SERVICE_API_KEYS;
+    const prodReq = new NextRequest('https://placelab-navy.vercel.app/api/v1/probes', {
+      headers: { 'x-caller-ref': 'opaque-caller' },
+    });
+    assert.throws(
+      () => authenticateServiceCaller(prodReq, '127.0.0.1'),
+      (err: unknown) =>
+        err instanceof ServiceAuthError &&
+        err.statusCode === 503 &&
+        err.code === 'SERVICE_AUTH_NOT_CONFIGURED',
+      'K01: VERCEL_ENV=production 이고 키 미구성 시 503 fail-closed'
+    );
+  } finally {
+    if (prevVercelEnv === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = prevVercelEnv;
+    if (prevSvcKeys === undefined) delete process.env.KPL_SERVICE_API_KEYS;
+    else process.env.KPL_SERVICE_API_KEYS = prevSvcKeys;
+  }
+
+  const unresolvedMemStore = createInMemoryServiceProbeStore();
+  const unresolvedRun = await executeServiceProbe(
+    {
+      correlationId: 'pf-unresolved-ref-01',
+      target: { type: 'brand', ref: 'kb:brand_0423' },
+      probeSet: { ref: 'ps:nonexistent_panel_ref_v1' },
+      models: ['gpt'],
+      languages: ['ko'],
+      affect: false,
+      requestedOutputs: ['verdicts', 'bands', 'denominators'],
+    },
+    callerA,
+    { store: unresolvedMemStore }
+  );
+  assert.strictEqual(unresolvedRun.status, 'queued');
+  const unresolvedJob = await getServiceProbeStatusForCaller({
+    probeId: unresolvedRun.probeId,
+    caller: callerA,
+    store: unresolvedMemStore,
+  });
+  assert(unresolvedJob);
+  assert.strictEqual(unresolvedJob.internalState, 'hold_unresolved_ref');
+  assert.strictEqual(unresolvedJob.incompleteReasons[0]?.reason, 'unresolved_ref');
 }

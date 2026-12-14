@@ -10,7 +10,7 @@ import type { NextRequest } from 'next/server';
 export class ServiceAuthError extends Error {
   constructor(
     message: string,
-    public readonly statusCode: 400 | 401 | 403,
+    public readonly statusCode: 400 | 401 | 403 | 503,
     public readonly code: string
   ) {
     super(message);
@@ -152,6 +152,14 @@ export function authenticateServiceCaller(
       opaqueCallerRef,
       authMode: 'bearer_verified',
     };
+  }
+
+  if (process.env.VERCEL_ENV === 'production') {
+    throw new ServiceAuthError(
+      '운영 서비스 인증 키가 구성되지 않았습니다 (K01)',
+      503,
+      'SERVICE_AUTH_NOT_CONFIGURED'
+    );
   }
 
   // 로컬 비인증 개발/오프라인 환경: x-caller-ref 로 권한을 부여하지 않고 고정/별도 헤더 또는 IP 해시만 사용

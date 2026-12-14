@@ -711,6 +711,7 @@ export function createSupabaseServiceProbeStore(): ServiceProbeStore {
         .select('domain_ref')
         .eq('domain_ref', params.probeId)
         .eq('caller_identity_hash', params.callerIdentityHash)
+        .limit(1)
         .maybeSingle();
 
       if (!reqRow) {
@@ -954,6 +955,20 @@ export async function executeServiceProbe(
 
   // 미해결 참조 패널이거나 비동기 대기 모드면 완료(completed)를 위장하지 않고 queued 반환 (K02·K03)
   if (!panelResolution.resolved || options?.asyncMode) {
+    if (!panelResolution.resolved) {
+      await store.finalizeProbeJob({
+        probeId: accepted.probeId,
+        internalState: initialInternalState,
+        publicStatus: 'queued',
+        reservedCalls: 0,
+        resultSnapshot: null,
+        incompleteReasons: [
+          { reason: panelResolution.holdReason, detail: panelResolution.detail },
+        ],
+        attestations: [],
+        completedAt: null,
+      });
+    }
     const queuedResult = ProbeResultSchema.parse({
       probeId: accepted.probeId,
       correlationId: input.correlationId,
