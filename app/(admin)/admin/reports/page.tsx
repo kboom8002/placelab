@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { CitizenReport, PromotionStatus } from '@/lib/types/citizen-report';
 import { REPORT_SYNDROME_LABELS } from '@/lib/types/citizen-report';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 export default function AdminReportsPage() {
   const [reports, setReports] = useState<CitizenReport[]>([]);
@@ -73,6 +74,8 @@ export default function AdminReportsPage() {
   };
 
   return (
+    <>
+    <OpsSubNav />
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -272,5 +275,6 @@ export default function AdminReportsPage() {
         </div>
       )}
     </div>
+    </>
   );
 }

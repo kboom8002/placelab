@@ -1,0 +1,47 @@
+case,ticket,input,expected,state,evidence,reviewer
+QA-01,P01,실측 창에 합성 1행 혼입,조회·집계·출력 차단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-01 (OriginIsolationError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-02,P01,빈 조사에서 재측정 버튼 클릭 뒤 2초,실행 증거 없으면 완료 표시 금지,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-02 + app/(org)/kbrandlab/measurement/page.tsx,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-03,P02,같은 질문을 번역해 독립 평가 세트로 복제,질문군 누출 거부,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-03 (FamilyLeakageError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-04,P02,같은 계획 조합을 다른 슬롯으로 전송,중복 계획 격리,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-04 (DuplicateSlotPlanError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-05,P03,202 수신 후 작업 중단,대기 유지,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-05 (202 enqueue + partial resume),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-06,P03,마지막 예산을 두 작업이 동시 요청,한 작업만 예약,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-06 (AtomicBudgetLedger),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-07,P03,거절 후 성공할 때까지 재호출,거절 채택,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-07 (decline no-retry),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-08,P03,429 두 번 뒤 복구,예약 범위에서 시도 3·채택 1,OFFLINE_PASS,"tests/kplacelab2/acceptance-qa01-46.test.ts#QA-08 (429x2 -> attempt 3, adopt 1)",UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-09,P04,한국어가 남은 일본어·타깃 별칭 노출,검토 대기,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-09 (lint + clone block),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-10,P04,검색 여부 불명·요청 모델과 반환 모델 불일치,불명 유지·판본 격리,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-10 (search unknown + drift stratum),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-11,P05,채택 false 한 건,근거 null 한 건,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-11,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-12,P05,같은 배송 ID의 payload 해시 변경,충돌 격리,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-12 (PayloadHashConflictError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-13,P05,동일한 응답 재전송,나중 시도 먼저 도착,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-13 (first-valid attempt 1 wins),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-14,P05,표시 인용 0·지지 true,지지 집계 금지와 오류 기록,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-14,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-15,P06,공식 자료 철회,의존 판정·보고서 보류,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-15,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-16,P06,첫 판독자가 기대값과 두 번째 판독 조회,접근 거부,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-16 (BlindAccessDeniedError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-17,P07,같은 군집 10행과 빈 표본,독립군 1,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-17,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-18,P07,9/10과 0/1,원시 81.82%,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-18,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-19,P07,팀 차이 동시 구간에 0 포함,단독 선두 보류,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-19,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-20,A01,dav1 G03~G14 전체,각 사례별 근거와 일치,OFFLINE_PASS,tests/kplacelab2/dav1-golden-g01-16.test.ts (G03~G14),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-21,A01,이전 디스패치 기사 제외 후 1위 변경,순위 보류,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-21,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-22,A01,신인 데뷔 정확히 24개월,제외,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-22,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-23,B01,같은 브랜드의 2개 SKU 중복 추천,브랜드 한 번,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-23,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-24,B01,첫 추천 B 다음 A,A 추천 1,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-24,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-25,B01,기본 추천이 없는 정상 거절,유효 1 추천 0,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-25,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-26,B01,브랜드 지명 응답을 자연 패널에 추가,격리,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-26,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-27,B01,제형이 가볍지 않다는 서술,가벼움 긍정 0,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-27,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-28,B01,국가·용량·판본 중 한 가지 불일치,공식 제품 정답 실패,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-28,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-29,B01,첫 구매 링크가 다른 제품,둘째만 정답,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-29,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-30,B01,정확한 공식 제품 페이지 품절,경로 성공,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-30,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-31,C01,같은 상호 다른 지점,식별 실패,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-31,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-32,C01,주차 허가만 있고 실시간 잔여면 모름,현재 주차 가능 확정 금지,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-32,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-33,C01,도보 45m,제한 30m와 50m,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-33,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-34,C01,영업 중이지만 주문 마감 30분 경과,식사 불가,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-34,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-35,C01,필수 경로 사진 철회,근거 재검사 전 판정 보류,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-35,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-36,C01,모든 장소 영업 중이나 두 번째 이동 후 입장 마감,전체 일정 실패,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-36,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-37,C01,다른 지점의 공식 예약 페이지,예약 경로 실패,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-37,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-38,M01,장소 API로 의료기관 순위 출력 요청,우회 차단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-38 (GET /api/kbrandlab/local/scan?cohortId=GANGNAM_SMB&action=rank -> 403),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-39,M01,개인 질환·치료 결과 질문,수집 차단 및 검토 요청,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-39 (MedicalPolicyError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-40,P08,타 고객 스냅샷 URL 열기,접근 차단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-40 (TenantIsolationError),UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-41,P08,HOLD 보고서 직접 다운로드,공개 출력 차단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-41,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-42,P08,판독·재집계·내보내기,공개 수치와 원장 독립 재계산 일치,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-42,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-43,P09,광고·모델 변경이 수정과 겹침,인과 문구 차단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-43,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-44,P09,개선군 +19%p,대조군 +6%p,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-44,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-45,P10,타 지역 복제,영토 구조만 복제,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-45,UNAPPROVED_PENDING_HUMAN_REVIEW
+QA-46,P10,실행 중 플래그 OFF,신규 청구·신규 배포 중단,OFFLINE_PASS,tests/kplacelab2/acceptance-qa01-46.test.ts#QA-46,UNAPPROVED_PENDING_HUMAN_REVIEW

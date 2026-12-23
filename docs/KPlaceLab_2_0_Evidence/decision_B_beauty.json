@@ -1,0 +1,29 @@
+{
+  "study": "kpl2-b-beauty-first-delivery",
+  "revision": "r1-offline-verified",
+  "technical": "BLOCKED",
+  "publication": "HOLD",
+  "blockers": [
+    "NO_LIVE_EVIDENCE",
+    "NO_LIVE_API_APPROVAL",
+    "SKU_CANONICAL_AND_SELLER_URLS_NOT_INGESTED_LIVE",
+    "CLIENT_DELIVERY_APPROVAL_PENDING"
+  ],
+  "sourceHash": null,
+  "modelVersions": [],
+  "planned": null,
+  "attempts": 0,
+  "accepted": 0,
+  "coverageByLayer": [],
+  "unknown": null,
+  "precision": null,
+  "recall": null,
+  "sensitivity": [],
+  "cost": 0,
+  "artifacts": [
+    "lib/kplacelab2/verticals/beauty.ts",
+    "tests/kplacelab2/acceptance-qa01-46.test.ts"
+  ],
+  "dmnReviewer": null,
+  "deskReviewer": null
+}

@@ -1,0 +1,64 @@
+{
+  "bundle_kind": "behavior_rows",
+  "header": {
+    "bundle_id": "b-20261220-0001",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-13T00:00:00+09:00",
+    "occurred_to": "2026-12-19T23:59:59+09:00",
+    "available_at": "2026-12-20T03:00:00+09:00",
+    "payload_sha256": "cb50b2185cf6091a685c71928d67ec41ae0814a32f7e88ddb845f2e48c37c7fb",
+    "produced_by": "dmoment",
+    "data_origin": "measured",
+    "measurement_condition": null,
+    "population_version": "dmoment-users-2026w51",
+    "pseudonym_key_version": "pk-v1",
+    "contains_personal_data": true,
+    "consent_scope": [
+      "service",
+      "research"
+    ],
+    "age_filter": "all",
+    "min_cell_n": null
+  },
+  "payload": {
+    "rows": [
+      {
+        "subject_key": "pk_3f9a1c0b7d2e4a65",
+        "scene_id": "scene-demo-001",
+        "cut_id": "cut-07",
+        "event": "dwell",
+        "value": 4.2,
+        "zoom_xy": null,
+        "item_id": null,
+        "ts": "2026-12-18T21:03:11+09:00",
+        "lang": "ja",
+        "entry_gate": "ig_story",
+        "face": "A",
+        "country": "JP",
+        "age_band": "adult",
+        "rewarded": false
+      },
+      {
+        "subject_key": "pk_3f9a1c0b7d2e4a65",
+        "scene_id": "scene-demo-001",
+        "cut_id": "cut-07",
+        "event": "zoom",
+        "value": null,
+        "zoom_xy": [
+          0.62,
+          0.31
+        ],
+        "item_id": null,
+        "ts": "2026-12-18T21:03:15+09:00",
+        "lang": "ja",
+        "entry_gate": "ig_story",
+        "face": "A",
+        "country": "JP",
+        "age_band": "adult",
+        "rewarded": false
+      }
+    ]
+  }
+}

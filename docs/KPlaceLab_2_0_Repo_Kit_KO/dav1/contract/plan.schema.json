@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "properties": {
+    "protocol": {
+      "enum": [
+        "DAV-1"
+      ]
+    },
+    "study": {
+      "type": "string",
+      "minLength": 1
+    },
+    "stage": {
+      "enum": [
+        "fixture",
+        "preflight",
+        "pilot",
+        "main",
+        "holdout"
+      ]
+    },
+    "track": {
+      "enum": [
+        "natural",
+        "named",
+        "diagnostic",
+        "commercial"
+      ]
+    },
+    "preregHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "slot": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stratum": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "surface": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requestedModel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "region": {
+            "type": "string",
+            "minLength": 1
+          },
+          "variant": {
+            "type": "string",
+            "minLength": 1
+          },
+          "window": {
+            "type": "string",
+            "minLength": 1
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1
+          },
+          "questionHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "searchPolicy": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "slot",
+          "group",
+          "stratum",
+          "language",
+          "surface",
+          "requestedModel",
+          "region",
+          "variant",
+          "window",
+          "repeat",
+          "question",
+          "questionHash",
+          "searchPolicy"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "protocol",
+    "study",
+    "stage",
+    "track",
+    "preregHash",
+    "slots"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

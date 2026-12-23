@@ -1,0 +1,29 @@
+{
+  "study": "kpl2-m-medical-private",
+  "revision": "r1-offline-verified",
+  "technical": "BLOCKED",
+  "publication": "HOLD",
+  "blockers": [
+    "NO_LIVE_EVIDENCE",
+    "MEDICAL_OPERATOR_AND_LEGAL_SCOPE_APPROVAL_PENDING",
+    "MEDICAL_PRIVATE_AUDIT_ONLY_PUBLIC_PROHIBITED"
+  ],
+  "sourceHash": null,
+  "modelVersions": [],
+  "planned": null,
+  "attempts": 0,
+  "accepted": 0,
+  "coverageByLayer": [],
+  "unknown": null,
+  "precision": null,
+  "recall": null,
+  "sensitivity": [],
+  "cost": 0,
+  "artifacts": [
+    "lib/governance/medical-policy.ts",
+    "app/api/kbrandlab/local/scan/route.ts",
+    "tests/kplacelab2/acceptance-qa01-46.test.ts"
+  ],
+  "dmnReviewer": null,
+  "deskReviewer": null
+}

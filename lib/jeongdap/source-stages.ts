@@ -167,3 +167,26 @@ export function computeOfficialSourceRate(results: StageEvaluationResult[]) {
     totalReps: results.length,
   };
 }
+
+/**
+ * P05: 본문 URL만 있고 표시 인용(citations)이 없으면 원출처 인용 지지로 자동 승격하지 않는다 (G09 · QA-14).
+ */
+export function evaluateDisplayedPrimarySupport(params: {
+  citations: ReadonlyArray<{ url: string; supportsClaim?: boolean; originGroupId?: string; isPrimary?: boolean }>;
+  bodyUrls: readonly string[];
+  toolSources: readonly string[];
+}) {
+  const displayedCount = params.citations.length;
+  const supportedPrimaryGroups = new Set(
+    params.citations
+      .filter((c) => c.supportsClaim === true && c.isPrimary === true)
+      .map((c) => c.originGroupId ?? c.url)
+  );
+  return {
+    searchListCount: new Set(params.toolSources).size,
+    bodyUrlCount: new Set(params.bodyUrls).size,
+    displayedCitationCount: displayedCount,
+    supportedPrimaryCount: displayedCount > 0 ? supportedPrimaryGroups.size : 0,
+    passed: displayedCount > 0 && supportedPrimaryGroups.size > 0,
+  };
+}

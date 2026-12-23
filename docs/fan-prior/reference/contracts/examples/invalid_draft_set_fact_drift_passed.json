@@ -1,0 +1,78 @@
+{
+  "bundle_kind": "draft_set",
+  "header": {
+    "bundle_id": "b-invalid_draft_set_fact_drift_passed",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-20T09:00:00+09:00",
+    "occurred_to": "2026-12-20T09:00:00+09:00",
+    "available_at": "2026-12-20T10:00:00+09:00",
+    "payload_sha256": "ed3d77554dd22652692fa93684426b426251671915f47511d2ee9fbeb9d26485",
+    "produced_by": "personalab",
+    "data_origin": "simulated",
+    "measurement_condition": {
+      "model": "model-x",
+      "model_family": "family-a",
+      "language": "es",
+      "prompt_version": "brief-0.1",
+      "search_enabled": false,
+      "observed_at": "2026-12-20T09:30:00+09:00"
+    },
+    "population_version": null,
+    "pseudonym_key_version": null,
+    "contains_personal_data": false,
+    "consent_scope": [
+      "none"
+    ],
+    "age_filter": "not_applicable",
+    "min_cell_n": null
+  },
+  "payload": {
+    "label": "AI_DRAFT",
+    "scene_id": "scene-demo-002",
+    "fact_lock_ref": "b-20261220-0002",
+    "brief_version": "brief-0.1",
+    "persona_release_ref": null,
+    "drafts": [
+      {
+        "draft_id": "dr-es-01",
+        "lang": "es",
+        "country": null,
+        "persona_ids": [
+          "MG-03",
+          "MG-07"
+        ],
+        "arm": "persona_brief",
+        "fields": {
+          "title": "Lumiel (grupo virtual) rumbo al aeropuerto",
+          "question": "¿Qué foto guardarías?"
+        },
+        "brief_notes": [
+          "사실은 장면 자극 묶음의 것만 썼다"
+        ],
+        "panel_flags": [
+          {
+            "type": "fact_drift",
+            "note": "날짜가 다르다",
+            "persona_id": null
+          }
+        ],
+        "native_review": "passed"
+      },
+      {
+        "draft_id": "dr-es-02",
+        "lang": "es",
+        "country": null,
+        "persona_ids": [],
+        "arm": "generic_prompt",
+        "fields": {
+          "title": "Lumiel (grupo virtual) en el aeropuerto"
+        },
+        "brief_notes": [],
+        "panel_flags": [],
+        "native_review": "pending"
+      }
+    ]
+  }
+}

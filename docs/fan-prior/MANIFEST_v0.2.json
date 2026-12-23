@@ -1,0 +1,15 @@
+{
+  "set": "kplacelab/fan-prior v0.2 delta",
+  "version": "0.2",
+  "date": "2026-12-21",
+  "status": "proposal",
+  "note": "v0.2에서 새로 더한 파일만 담는다. v0.1 파일은 고치지 않았다.",
+  "files": {
+    "DELTA_v0.2.md": "fef61c214a1d513e6a323183221d598ac393aaed2de94908f452669c98f288ea",
+    "adr/0049-perception-profile-reuses-ranking-runs.md": "727c99e7f18c92431723af75f490e4966aaf2b7c949f4f1805e56684812fba2e",
+    "prompts/ANTIGRAVITY_PROMPT_v0.2.md": "a65eb5fb902ad8343c88fd3e38894cf50815eb99d0f0e9e545ab39bb01c38221",
+    "spec/07_V0_2_CHANGES.md": "4da1257b87e4f1506717175eb56e93f107e994bcaa1a23d108d30559b51dcf43",
+    "traceability/fp_requirements_v0.2.csv": "11d0da8a3df191ddc0944b5ab020ed496890912b42602b3f20a31899ad77f0a3",
+    "workpacks/FPWP06.md": "2de52655122783d27ecede6e6761d1b39856e7321f21b6a6134009b08b18edf0"
+  }
+}

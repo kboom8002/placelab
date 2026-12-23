@@ -1,0 +1,23 @@
+{
+  "study": null,
+  "revision": null,
+  "technical": "NOT_RUN",
+  "publication": "HOLD",
+  "blockers": [
+    "NO_LIVE_EVIDENCE"
+  ],
+  "sourceHash": null,
+  "modelVersions": [],
+  "planned": null,
+  "attempts": null,
+  "accepted": null,
+  "coverageByLayer": [],
+  "unknown": null,
+  "precision": null,
+  "recall": null,
+  "sensitivity": [],
+  "cost": null,
+  "artifacts": [],
+  "dmnReviewer": null,
+  "deskReviewer": null
+}

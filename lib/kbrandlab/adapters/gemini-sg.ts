@@ -1,19 +1,23 @@
 // lib/kbrandlab/adapters/gemini-sg.ts
-// Google Gemini + Search Grounding 공급자 어댑터 (FR-11)
+// Google Gemini + Search Grounding 공급자 어댑터 (FR-11 · P03 · P04 · P05)
+// - neutralMode 에서는 시스템 프롬프트를 주입하지 않는다.
+// - searchToolSources(groundingChunks) / bodyUrls / displayedCitationUrls 를 혼용·합산하지 않고 분리 반환한다.
 
 import { GoogleGenAI } from '@google/genai';
 import * as crypto from 'crypto';
 import { ProviderAdapter, AdapterConfig, RawAttemptResult } from './types';
+
+function uniq(xs: string[]): string[] {
+  return Array.from(new Set(xs));
+}
 
 export class GeminiSearchGroundingAdapter implements ProviderAdapter {
   readonly providerId = 'gemini';
   readonly modelId: string;
   readonly isVerified = true;
   private client: GoogleGenAI;
-  private defaultInstruction =
-    '당신은 한국 브랜드 및 제품 전문 분석가입니다. 질문에 대해 최신 검색 결과를 바탕으로 객관적 사실과 출처를 명시하여 답하세요.';
 
-  constructor(apiKey?: string, modelId: string = 'gemini-3.5-flash-lite') {
+  constructor(apiKey?: string, modelId: string = 'gemini-2.5-flash') {
     const key = apiKey || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
     if (!key) {
       throw new Error('GEMINI_API_KEY가 설정되지 않았습니다.');
@@ -26,15 +30,17 @@ export class GeminiSearchGroundingAdapter implements ProviderAdapter {
     const start = Date.now();
     const model = config?.model || this.modelId;
     const searchGrounding = config?.searchGrounding ?? true;
-    const systemInstruction = config?.systemInstruction || this.defaultInstruction;
+    const neutralMode = config?.neutralMode ?? true;
+    const systemInstruction = neutralMode ? undefined : (config?.systemInstruction ?? undefined);
     const maxOutputTokens = config?.maxOutputTokens || 1000;
+    const sentPromptHash = crypto.createHash('sha256').update(prompt, 'utf8').digest('hex');
 
     try {
       const response = await this.client.models.generateContent({
         model,
         contents: prompt,
         config: {
-          systemInstruction,
+          ...(systemInstruction ? { systemInstruction } : {}),
           maxOutputTokens,
           ...(searchGrounding ? { tools: [{ googleSearch: {} }] } : {}),
         },
@@ -42,32 +48,59 @@ export class GeminiSearchGroundingAdapter implements ProviderAdapter {
 
       const elapsed = Date.now() - start;
       const text = response.text || '';
-      const textUrls = text.match(/https?:\/\/[^\s)]+/g) || [];
+      const bodyUrls = uniq(text.match(/https?:\/\/[^\s)\],>"'<>]+/g) || []);
 
-      const gm = (response as any).candidates?.[0]?.groundingMetadata || null;
+      const candidate = (response as any).candidates?.[0];
+      const gm = candidate?.groundingMetadata || null;
       const chunks = (gm?.groundingChunks || []).map((c: any) => ({
         uri: c.web?.uri,
         title: c.web?.title,
       }));
-      const chunkUrls = chunks.filter((c: any) => c.uri).map((c: any) => c.uri as string);
-      const searchQueries = gm?.webSearchQueries || [];
-      const allUrls = Array.from(new Set([...textUrls, ...chunkUrls]));
-      const hash = crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
+      const searchToolSources = uniq(
+        chunks.filter((c: any) => c.uri).map((c: any) => String(c.uri))
+      );
 
-      // 대략적 비용 추산 (gemini-3.5-flash-lite: $0.075 / 1M input, $0.30 / 1M output, search grounding: ~$0.035 / 1k queries)
-      const costUsd = 0.00005 + (searchGrounding ? 0.000035 : 0);
+      // Gemini groundingSupports 에서 실제로 본문 스팬을 지지·인용 연결한 chunk 인덱스만 표시 인용으로 분리
+      const supports: any[] = Array.isArray(gm?.groundingSupports) ? gm.groundingSupports : [];
+      const displayedCitationUrls: string[] = [];
+      for (const sup of supports) {
+        const indices: number[] = Array.isArray(sup?.groundingChunkIndices)
+          ? sup.groundingChunkIndices
+          : [];
+        for (const idx of indices) {
+          const uri = chunks[idx]?.uri;
+          if (uri) displayedCitationUrls.push(String(uri));
+        }
+      }
+
+      const searchQueries = gm?.webSearchQueries || [];
+      const searchUsed =
+        searchQueries.length > 0 || searchToolSources.length > 0
+          ? 'used'
+          : searchGrounding
+            ? 'unknown'
+            : 'not_used';
+
+      const rawResponseHash = crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+      const returnedModel = String((response as any).modelVersion || model);
+      const costUsd = 0.00015 + (searchUsed === 'used' ? 0.035 : 0);
 
       return {
-        modelReturned: model,
+        modelReturned: returnedModel,
         latencyMs: elapsed,
         costUsd,
         rawResponse: text,
-        rawResponseHash: hash,
+        rawResponseHash,
+        sentPromptHash,
+        searchUsed,
         groundingMetadata: {
           webSearchQueries: searchQueries,
           groundingChunks: chunks,
         },
-        citedUrls: allUrls,
+        searchToolSources,
+        bodyUrls,
+        displayedCitationUrls: uniq(displayedCitationUrls),
+        citedUrls: uniq(displayedCitationUrls),
         sentAt: new Date().toISOString(),
       };
     } catch (err: any) {
@@ -78,8 +111,13 @@ export class GeminiSearchGroundingAdapter implements ProviderAdapter {
         costUsd: 0,
         rawResponse: '',
         rawResponseHash: '',
+        sentPromptHash,
+        searchUsed: 'unknown',
         errorCode: err.status ? String(err.status) : 'UNKNOWN_ERROR',
         errorMessage: err.message,
+        searchToolSources: [],
+        bodyUrls: [],
+        displayedCitationUrls: [],
         citedUrls: [],
         sentAt: new Date().toISOString(),
       };

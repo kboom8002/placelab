@@ -45,6 +45,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/theme-lab/themes',
     '/theme-lab/studio',
     '/studio',
+    '/dashboard/reports',
+    '/local-radar',
+    '/specs/gap-service',
   ].map((route) => ({
     url: `${siteUrl}${route}`,
     lastModified: new Date().toISOString(),

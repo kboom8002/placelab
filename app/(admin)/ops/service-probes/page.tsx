@@ -5,6 +5,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 interface ServiceProbeRow {
   probe_id: string;
@@ -110,6 +111,8 @@ export default function OpsServiceProbesPage() {
   }
 
   return (
+    <>
+    <OpsSubNav />
     <div className="min-h-screen bg-slate-50 px-6 py-8">
       <div className="mx-auto max-w-6xl space-y-8">
         <header className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-6">
@@ -325,5 +328,6 @@ export default function OpsServiceProbesPage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

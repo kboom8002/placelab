@@ -125,3 +125,13 @@ export interface NamedShopCohortRow {
   totalHighRiskFacts: number;
   bookingConnected: boolean;
 }
+
+export interface MedicalPolicyClassification {
+  isMedicalRegulated: boolean;
+  scope: 'confirmed_medical' | 'ambiguous_quarantined' | 'non_medical';
+  allowedAudience: 'medical_private' | 'standard';
+  rankingBlocked: boolean;
+  recommendationBlocked: boolean;
+  promotionalExportBlocked: boolean;
+  autoDispatchBlocked: boolean;
+}

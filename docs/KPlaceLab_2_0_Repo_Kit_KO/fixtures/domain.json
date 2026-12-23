@@ -1,0 +1,49 @@
+{
+  "lists": [
+    "ABC",
+    "ABD",
+    "AEF",
+    "AEG"
+  ],
+  "beauty": [
+    [
+      "A1",
+      "A2",
+      "B1"
+    ],
+    [
+      "B1",
+      "A1"
+    ],
+    []
+  ],
+  "visit": [
+    {
+      "walk": 45,
+      "limit": 50,
+      "stairs": false,
+      "parking": true,
+      "arrival": 990,
+      "last": 960,
+      "expected": "fail"
+    },
+    {
+      "walk": 45,
+      "limit": 50,
+      "stairs": false,
+      "parking": null,
+      "arrival": 930,
+      "last": 960,
+      "expected": "pending"
+    },
+    {
+      "walk": 45,
+      "limit": 50,
+      "stairs": false,
+      "parking": true,
+      "arrival": 930,
+      "last": 960,
+      "expected": "pass"
+    }
+  ]
+}

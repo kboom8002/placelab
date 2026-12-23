@@ -1,0 +1,50 @@
+{
+  "bundle_kind": "persona_release",
+  "header": {
+    "bundle_id": "b-20261220-0001",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-13T00:00:00+09:00",
+    "occurred_to": "2026-12-19T23:59:59+09:00",
+    "available_at": "2026-12-20T03:00:00+09:00",
+    "payload_sha256": "642d220e6467b4367524bd3f5b16d3db3359ed140eff73d37e7c8bf7a180f8e4",
+    "produced_by": "personalab",
+    "data_origin": "computed",
+    "measurement_condition": null,
+    "population_version": "panel-jp-2026q4",
+    "pseudonym_key_version": "pk-v1",
+    "contains_personal_data": true,
+    "consent_scope": [
+      "panel"
+    ],
+    "age_filter": "all",
+    "min_cell_n": 20
+  },
+  "payload": {
+    "audience": "external",
+    "personas": [
+      {
+        "persona_id": "p-4",
+        "stable_key": "chronicle_bias_archivist",
+        "version": 2,
+        "status": "validated",
+        "population_share": 0.18,
+        "share_interval": [
+          0.12,
+          0.25
+        ],
+        "population_version": "panel-jp-2026q4"
+      }
+    ],
+    "scorecard_ref": "sc-0001",
+    "limitation_label": "이 결과는 모집 패널 기준의 집단 모형이다. 개인 단위 값은 싣지 않는다.",
+    "memberships": [
+      {
+        "subject_key": "pk_3f9a1c0b7d2e4a65",
+        "persona_id": "p-4",
+        "p": 0.8
+      }
+    ]
+  }
+}

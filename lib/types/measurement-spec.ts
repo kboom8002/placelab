@@ -109,7 +109,7 @@ export interface ResponseRecord {
   citation_urls?: string[];
   error_detail?: string;
   // ── ADR-0012: OpenAI 웹검색 조건 (모두 선택. 기존 레코드와 호환) ──
-  lang?: 'ko' | 'en';
+  lang?: string;
   model_returned?: string;
   search_condition_label?: SearchConditionLabel;
   search_enabled?: boolean;

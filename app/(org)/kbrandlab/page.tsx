@@ -46,20 +46,22 @@ export default function KBrandLabDashboardPage() {
             {/* 프로젝트 메타 요약 */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4 border-t border-white/10 text-xs">
               <div>
-                <span className="text-slate-400 block">대상 브랜드</span>
-                <span className="text-white font-bold text-sm">클린보틀 (텀블러)</span>
+                <span className="text-slate-400 block">운영 워크벤치</span>
+                <Link href="/kbrandlab/v2" className="text-emerald-300 font-bold text-sm underline">
+                  KPlaceLab 2.0 열기 →
+                </Link>
               </div>
               <div>
-                <span className="text-slate-400 block">목표 시장 / 언어</span>
-                <span className="text-white font-bold text-sm">KR / 글로벌 (KO, EN)</span>
+                <span className="text-slate-400 block">데이터 상태</span>
+                <span className="text-white font-bold text-sm">실측 분리 (하위 화면 시연 격리)</span>
               </div>
               <div>
-                <span className="text-slate-400 block">수집 질문 / 관찰</span>
-                <span className="text-amber-300 font-bold text-sm">120건 / 480회</span>
+                <span className="text-slate-400 block">적용 업종</span>
+                <span className="text-amber-300 font-bold text-sm">K-STAR · K-BEAUTY · 사계 · 의료</span>
               </div>
               <div>
-                <span className="text-slate-400 block">예산 통제 (잔여)</span>
-                <span className="text-emerald-400 font-bold text-sm">$84.50 / $100.00</span>
+                <span className="text-slate-400 block">공표 게이트</span>
+                <span className="text-emerald-400 font-bold text-sm">HOLD (이중 승인 전 비공개)</span>
               </div>
             </div>
           </div>
@@ -133,24 +135,24 @@ export default function KBrandLabDashboardPage() {
             </div>
           </Link>
 
-          {/* 4. KRole 공개 뷰어 */}
+          {/* 4. KPlaceLab 2.0 수직 워크벤치 & 정동 Tier */}
           <Link
-            href="/krole/cleanbottle-tumbler"
+            href="/kbrandlab/v2"
             className="group bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-amber-400 transition-all flex flex-col justify-between"
           >
             <div className="space-y-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
-                <Globe2 className="w-5 h-5" />
+                <Layers className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-slate-900 text-lg group-hover:text-amber-600 transition-colors">
-                4. KRole 소비자 공개
+                4. KPlaceLab 2.0 수직 워크벤치
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                검증된 사실과 미확인 사항을 투명하게 공개하고 실제 예약·구매 링크와 연계된 소비자 페이지입니다.
+                K-STAR · K-BEAUTY · 제주 사계 · 의료 비공개(M01) 4대 업종 8탭 실측 워크벤치 및 정동 프로브 Tier(vibespec 규칙 판정)와 연계합니다.
               </p>
             </div>
             <div className="pt-4 flex items-center justify-between text-xs font-semibold text-emerald-600">
-              <span>소비자 화면 열람</span>
+              <span>수직 워크벤치 열기</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </div>
           </Link>
@@ -182,47 +184,36 @@ export default function KBrandLabDashboardPage() {
           </div>
         </Link>
 
-        {/* 핵심 실측 지표 요약 바 (§8.6) */}
+        {/* 실측 지표 요약 (P01: 원천 분리 — 실측 증거 0건 시 미측정 표시) */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">최신 AI 응답 측정 핵심 지표 요약</h2>
-              <p className="text-xs text-slate-500">2026-09-09 기준 · 20문항 × 2언어 × 2환경 × 3회 = 240 슬롯 관측</p>
+              <h2 className="text-lg font-bold text-slate-900">실측 원장 상태 (시연 수치 미혼입)</h2>
+              <p className="text-xs text-slate-500">
+                실측 관측이 수집되기 전까지 미측정(0건 · HOLD)으로 유지됩니다.
+              </p>
             </div>
-            <Link
-              href="/kbrandlab/measurement"
-              className="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1"
-            >
-              전체 16개 지표 보기 <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link
+                href="/kbrandlab/v2"
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
+              >
+                2.0 워크벤치 열기
+              </Link>
+              <Link
+                href="/kbrandlab/measurement"
+                className="text-xs font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1"
+              >
+                측정·시연 분리 화면 <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4 text-center">
-            <div className="p-4 bg-slate-50 rounded-2xl">
-              <span className="text-xs text-slate-500 block">M-01 수집 완료율</span>
-              <span className="text-xl font-black text-slate-900">100%</span>
-              <span className="text-[10px] text-slate-400 block">(240/240)</span>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-2xl">
-              <span className="text-xs text-slate-500 block">M-04 브랜드 언급률</span>
-              <span className="text-xl font-black text-blue-600">68.2%</span>
-              <span className="text-[10px] text-slate-400 block">(150/220)</span>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-2xl">
-              <span className="text-xs text-slate-500 block">M-06 추천 점유율 (Open)</span>
-              <span className="text-xl font-black text-amber-600">42.5%</span>
-              <span className="text-[10px] text-slate-400 block">(경쟁군 대비)</span>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-2xl">
-              <span className="text-xs text-slate-500 block">M-13 확인 주장 정확도</span>
-              <span className="text-xl font-black text-emerald-600">92.0%</span>
-              <span className="text-[10px] text-slate-400 block">(맞음/평가대상)</span>
-            </div>
-            <div className="p-4 bg-slate-50 rounded-2xl">
-              <span className="text-xs text-slate-500 block">M-16 글로벌 언어 격차</span>
-              <span className="text-xl font-black text-purple-600">-24.5%p</span>
-              <span className="text-[10px] text-slate-400 block">(KR 82% vs EN 57%)</span>
-            </div>
+          <div className="p-4 rounded-2xl bg-slate-50 text-xs text-slate-600">
+            현재 실시간 외부 실측 건수: <strong>0건 (미측정)</strong> · 클린보틀 교육용 시연 견본은{' '}
+            <Link href="/kbrandlab/measurement" className="underline font-semibold">
+              측정 화면 시연 탭
+            </Link>
+            에서 별도 분리되어 열람할 수 있습니다.
           </div>
         </div>
       </div>

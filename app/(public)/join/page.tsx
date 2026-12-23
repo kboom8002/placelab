@@ -87,13 +87,21 @@ export default function JoinPage() {
               지자체 공식 문서 URL과 AI 답변이 일치하는지 2인 독립 교차 검증을 수행합니다.
             </p>
           </div>
-          <Link
-            href="/corrections"
-            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-100 text-navy-950 text-xs sm:text-sm font-bold hover:bg-slate-200 transition-colors"
-          >
-            <span>정정·검증 문의 및 신청</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="space-y-2">
+            <Link
+              href="/crew"
+              className="inline-flex w-full items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 transition-colors"
+            >
+              <span>시민 확인단 작업대 열기 (/crew)</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/corrections"
+              className="inline-flex w-full items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold hover:bg-slate-200 transition-colors"
+            >
+              <span>판정 정정·이의 신청 (/corrections)</span>
+            </Link>
+          </div>
         </div>
       </div>
 

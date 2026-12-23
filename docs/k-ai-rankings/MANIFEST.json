@@ -1,0 +1,27 @@
+{
+  "set": "kplacelab/k-ai-rankings",
+  "version": "0.1",
+  "date": "2026-12-21",
+  "status": "proposal",
+  "contract": "atlas-studio-sdd-1.1.0-draft",
+  "files": {
+    "00_START_HERE.md": "c93e24efee4de44bd933b29b89d932f6b46db35a9aae5f915801c3721ee3b412",
+    "AGENTS_addendum.md": "ac2c1fbb2a8581e1271ee9d4a10e80773d781ffc06f9c4ca752a6d7b934acff2",
+    "WORK_ORDER.md": "06eef7bcc7d555db1467d5a211fc094b3602b22a3427cf792d9b6ad9191b9158",
+    "adr/0046-k-ai-ranking-output-scope.md": "a343dc17feca713c3e2141ddbeaf9f2ae4814b478db573206086fe74cddd0a7a",
+    "adr/0047-public-ranking-ai-only-and-paid-isolation.md": "eb8a62ea5493bb00fd2bd88020891717eed4fa057620413ebce707af9ef0e6c9",
+    "adr/0048-ranking-clocks-gates-prenotice.md": "9a9c37d6e43a45f8653e648aaa8d74d9b3825d6fb205ad1ff4d8b13df81e3780",
+    "prompts/ANTIGRAVITY_PROMPT.md": "0e06e8a4f9067baf676822b60040e2ea99c7be6de915be4e6aa6c79ce180db90",
+    "spec/01_RANKINGS_DEFINITION.md": "39b6ec7a679d304e88d085314942a0823be37728b4f3ec15b735473e2f3b3a2e",
+    "spec/02_PUBLICATION_RULES.md": "3bae30ec9af6e2793540e9011ed363df3693a5e41d02e3c1c4e000fa15c69c13",
+    "spec/03_EDITORIAL_SALES_SEPARATION.md": "300fb0fd5f983ef402603bd4a1cd263b3bba3680ec15126a443c0ff0fc834c0a",
+    "spec/04_JAN_TEST_RUNBOOK.md": "6d647d77ced37c87671326431ef46a8376b2ebeaab04d114c9b24d43f49e769c",
+    "spec/05_NEWCOMER_PROOF.md": "074c8deaf6188c76df31be8775e080d33707109046682fc2934c00ed2c303d6d",
+    "spec/06_PRODUCTS_DELIVERABLES.md": "44a1f9d542e8dd1c4f4c3f922122aa836e955db9a6efccd0f222538b33455293",
+    "spec/07_RECORDS_IO.md": "3b0852ebc79a478e7d70023603340495052aa70b603602bd415af56fe5cad09e",
+    "spec/08_SCREENS.md": "0d15d2ccc9111e22ee6066562e1b403a9254aac8fb9a8bb65fa9fe020eb8bc47",
+    "spec/09_TESTS_GATES.md": "9a00a9c55a4a7d6948a5f49ddc458608e8f28bf72f69e09ab864d51ffb2dae08",
+    "traceability/kr_requirements.csv": "a99435b14e2c27b7825d64b732c6be8e6e0efca26855413f02fa016fc164ed12",
+    "workpacks/WORK_PACKETS.md": "41bd7443c0e4e1c13e865136c383b1ca5aa0f6ec3ec70f8013f8eb8b0c44d435"
+  }
+}

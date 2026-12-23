@@ -19,6 +19,7 @@ import {
   Search,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 interface ScanHistoryItem {
   id: string;
@@ -101,6 +102,8 @@ export default function AdminScansPage() {
   );
 
   return (
+    <>
+    <OpsSubNav />
     <div className="min-h-screen bg-[#f8f7f4] text-[#0a1628] py-10 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-6xl mx-auto space-y-8">
 
@@ -225,5 +228,6 @@ export default function AdminScansPage() {
 
       </div>
     </div>
+    </>
   );
 }

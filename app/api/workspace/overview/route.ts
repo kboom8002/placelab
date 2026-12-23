@@ -72,6 +72,7 @@ export async function GET(req: NextRequest) {
         ...snapshot,
         dbConnected: true,
         dbFactCount: dbFacts?.length ?? 0,
+        dbFacts: dbFacts ?? [],
         dbGapTasks: dbGaps ?? [],
         recentPageSignals: dbSignals ?? [],
       });
@@ -80,6 +81,7 @@ export async function GET(req: NextRequest) {
         ...snapshot,
         dbConnected: false,
         dbFactCount: 0,
+        dbFacts: [],
         dbGapTasks: [],
         recentPageSignals: [],
       });

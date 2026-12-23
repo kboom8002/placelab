@@ -1,0 +1,96 @@
+{
+  "bundle_kind": "ux_findings",
+  "header": {
+    "bundle_id": "b-invalid_ux_findings_single_draw",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-20T09:00:00+09:00",
+    "occurred_to": "2026-12-20T09:00:00+09:00",
+    "available_at": "2026-12-20T10:00:00+09:00",
+    "payload_sha256": "6604a619f8bd66d7e28811067fc99a333db85c25e8920313b362afa52022bdd7",
+    "produced_by": "auditor",
+    "data_origin": "simulated",
+    "measurement_condition": {
+      "model": "model-x",
+      "model_family": "family-a",
+      "language": "es",
+      "prompt_version": "brief-0.1",
+      "search_enabled": false,
+      "observed_at": "2026-12-20T09:30:00+09:00"
+    },
+    "population_version": null,
+    "pseudonym_key_version": null,
+    "contains_personal_data": false,
+    "consent_scope": [
+      "none"
+    ],
+    "age_filter": "not_applicable",
+    "min_cell_n": null
+  },
+  "payload": {
+    "label": "SIMULATED",
+    "app_id": "dmoment",
+    "app_version": null,
+    "run_id": "ux-20261220-01",
+    "runner": {
+      "tool": "browser-agent",
+      "model": "model-x",
+      "viewport": "390x844",
+      "lang": "es",
+      "country": null
+    },
+    "task_cards_version": "cards-0.1",
+    "task_results": [
+      {
+        "persona_id": "MG-03",
+        "task_id": "T1-find-scene",
+        "completed": true,
+        "steps": 4,
+        "abandoned_at": null
+      }
+    ],
+    "findings": [
+      {
+        "finding_id": "f-01",
+        "persona_id": "MG-03",
+        "task_id": "T1-find-scene",
+        "screen_ref": "/scene/[id]",
+        "step": 3,
+        "kind": "usability",
+        "severity": "S2",
+        "category": "translation",
+        "observed": "버튼 문구 하나가 한국어로 남아 있다",
+        "evidence_ref": "shots/f-01.png",
+        "axis": null,
+        "distribution": null,
+        "n_draws": null,
+        "affect_source": null,
+        "model_version": null
+      },
+      {
+        "finding_id": "f-02",
+        "persona_id": "MG-03",
+        "task_id": "T1-find-scene",
+        "screen_ref": "/scene/[id]",
+        "step": 3,
+        "kind": "affect",
+        "severity": null,
+        "category": null,
+        "observed": null,
+        "evidence_ref": null,
+        "axis": "warmth",
+        "distribution": [
+          0.1,
+          0.2,
+          0.4,
+          0.2,
+          0.1
+        ],
+        "n_draws": 1,
+        "affect_source": "llm_only",
+        "model_version": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "protocol": "DAV-1",
+  "study": "DEMO",
+  "planHash": "7d883ef02b8059948fd52d3327b3edb333c9940d1fcda3dd354c221e7ed235b5",
+  "rubricHash": "e20a0c4f654163efb871978c54931174052bd9401e7f2ea85f2a826c6ea0b8a0",
+  "verdicts": [
+    {
+      "slot": "s1",
+      "attempt": 2,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s1.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s1",
+      "attempt": 2,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s1.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s1",
+      "attempt": 2,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s1.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s2",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s2.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s2",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s2.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s2",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s2.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s3",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s3.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s3",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s3.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s3",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s3.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s4",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s4.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s4",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s4.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s4",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s4.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s5",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s5.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s5",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s5.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s5",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s5.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s6",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s6.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s6",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s6.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s6",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "pass",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s6.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s7",
+      "attempt": 1,
+      "chart": "02",
+      "entity": "A",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s7.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s7",
+      "attempt": 1,
+      "chart": "03",
+      "entity": "A",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s7.txt"
+      ],
+      "reviewRef": "demo"
+    },
+    {
+      "slot": "s7",
+      "attempt": 1,
+      "chart": "04",
+      "entity": "ANY_ROOKIE",
+      "outcome": "fail",
+      "rationale": "mock: E is rookie",
+      "proof": [
+        "mock/s7.txt"
+      ],
+      "reviewRef": "demo"
+    }
+  ]
+}

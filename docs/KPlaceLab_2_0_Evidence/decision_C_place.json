@@ -1,0 +1,30 @@
+{
+  "study": "kpl2-c-place-sagye",
+  "revision": "r1-offline-verified",
+  "technical": "BLOCKED",
+  "publication": "HOLD",
+  "blockers": [
+    "NO_LIVE_EVIDENCE",
+    "NO_LIVE_API_APPROVAL",
+    "PHYSICAL_FIELD_SURVEY_NOT_CONDUCTED",
+    "LIVE_PARKING_OPERATOR_FEED_NOT_CONNECTED",
+    "37_UNALIGNED_QTT_PATTERN_REFS_MANUAL_RECONCILIATION_PENDING"
+  ],
+  "sourceHash": null,
+  "modelVersions": [],
+  "planned": null,
+  "attempts": 0,
+  "accepted": 0,
+  "coverageByLayer": [],
+  "unknown": null,
+  "precision": null,
+  "recall": null,
+  "sensitivity": [],
+  "cost": 0,
+  "artifacts": [
+    "lib/kplacelab2/verticals/place.ts",
+    "tests/kplacelab2/acceptance-qa01-46.test.ts"
+  ],
+  "dmnReviewer": null,
+  "deskReviewer": null
+}

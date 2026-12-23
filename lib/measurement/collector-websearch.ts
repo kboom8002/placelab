@@ -23,7 +23,7 @@ import type { ResponseRecord, SearchCallRecord } from '../types/measurement-spec
 export interface WebSearchProfile {
   run_profile_id: string;
   model_identifier: string;
-  language: 'ko' | 'en';
+  language: string;
   preamble: string;
   /** true 이면 자연 발견 트랙: instructions(preamble)와 user_location 을 절대 보내지 않는다 (INV-13 · K04) */
   natural_mode?: boolean;

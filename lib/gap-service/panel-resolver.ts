@@ -61,7 +61,7 @@ export const BUILTIN_DEMO_PANELS: Readonly<Record<string, FrozenPanelRecord>> = 
     targetType: 'brand',
     targetRef: 'kb:brand_0423',
     allowedSurfaces: ['api_websearch'],
-    allowedLanguages: ['ko', 'en'],
+    allowedLanguages: ['ko', 'en', 'ja'],
     rightsVerified: true,
     items: [
       {
@@ -243,4 +243,39 @@ export async function resolveFrozenProbeSet(params: {
     queriesCount: panel.items.length,
     items: panel.items,
   };
+}
+
+/**
+ * P02: 동결 패널의 의미군 개발/평가 혼입 및 중복 문항 해시·언어 조합을 사전 차단한다.
+ */
+export function validatePanelNoLeakageOrDuplicate(
+  items: ReadonlyArray<{
+    itemId: string;
+    family?: string;
+    purpose?: 'development' | 'evaluation' | 'holdout';
+    language: string;
+    promptHash: string;
+  }>
+): { ok: boolean; reason?: string } {
+  const seenKeys = new Set<string>();
+  const familyPurposes = new Map<string, Set<string>>();
+  for (const item of items) {
+    const key = `${item.language}::${item.promptHash}`;
+    if (seenKeys.has(key)) {
+      return { ok: false, reason: `DUPLICATE_PANEL_ITEM:${key}` };
+    }
+    seenKeys.add(key);
+    if (item.family && item.purpose) {
+      const set = familyPurposes.get(item.family) ?? new Set<string>();
+      set.add(item.purpose);
+      familyPurposes.set(item.family, set);
+      if (set.size > 1) {
+        return {
+          ok: false,
+          reason: `FAMILY_LEAKAGE:${item.family}(${Array.from(set).join(',')})`,
+        };
+      }
+    }
+  }
+  return { ok: true };
 }

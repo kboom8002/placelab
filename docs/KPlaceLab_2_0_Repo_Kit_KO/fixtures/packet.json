@@ -1,0 +1,27 @@
+{
+  "version": "KPL2-1",
+  "study": "mock-only",
+  "planSHA": "7d883ef02b8059948fd52d3327b3edb333c9940d1fcda3dd354c221e7ed235b5",
+  "revision": "1",
+  "origin": "synthetic",
+  "audience": "audit",
+  "metric": "A02",
+  "cell": "unweighted/demo-A",
+  "planned": 8,
+  "valid": 7,
+  "unknown": 0,
+  "ineligible": 0,
+  "success": 5,
+  "failed": 2,
+  "estimate": 0.7142857142857143,
+  "unit": "fraction",
+  "interval": null,
+  "evidence": [
+    "dav1/fixture/verdicts.json"
+  ],
+  "decision": "HOLD",
+  "reasons": [
+    "SYNTHETIC",
+    "SMALL_SAMPLE"
+  ]
+}

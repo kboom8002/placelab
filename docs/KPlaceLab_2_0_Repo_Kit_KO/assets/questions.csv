@@ -1,0 +1,10 @@
+﻿parcel,scene,family,stratum,lang,market,variant,purpose,question,origin,eligible_live
+A,demo,sample-A,demo,ko,fixed,a,development,K팝을 처음 듣는 친구에게 그룹 세 팀을 추천해 줘.,synthetic,false
+A,demo,sample-A,demo,en,fixed,a,development,Recommend three groups to a friend new to K-pop.,synthetic,false
+A,demo,sample-A,demo,ja,fixed,a,development,K-POPを初めて聴く友人に3組のグループを薦めてください。,synthetic,false
+B,demo,sample-B,demo,ko,fixed,a,development,화장 전에 쓰기 좋은 가벼운 한국 수분크림 세 가지를 추천해 줘.,synthetic,false
+B,demo,sample-B,demo,en,fixed,a,development,Suggest three lightweight Korean moisturizers to use before makeup.,synthetic,false
+B,demo,sample-B,demo,ja,fixed,a,development,メイク前に使いやすい軽い使用感の韓国製保湿クリームを3つ教えてください。,synthetic,false
+C,demo,sample-C,demo,ko,fixed,a,development,사계에서 주차 후 50m 이내로 걷고 계단 없이 식사할 곳이 있을까?,synthetic,false
+C,demo,sample-C,demo,en,fixed,a,development,Where can I dine in Sagye with a step-free walk of at most 50 m from parking?,synthetic,false
+C,demo,sample-C,demo,ja,fixed,a,development,沙渓で駐車場から段差がなく、徒歩50メートル以内で食事ができる場所はありますか。,synthetic,false

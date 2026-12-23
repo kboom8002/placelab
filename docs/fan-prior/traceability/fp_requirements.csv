@@ -1,0 +1,12 @@
+id,requirement,work_pack,tests,gate,status,evidence
+FR-FP-01,D-MOMENT 팬 질문 반입과 합치기,FPWP01,TC-FP-01;TC-FP-02,G-FP1,offline_verified,tests/fan-prior/fpwp01.test.ts + validate_bundles.py OK (가상 픽스처; 실측 및 D-MOMENT 견본 대기)
+FR-FP-02,질문 은행 내보내기,FPWP01,TC-FP-05,G-FP1,offline_verified,tests/fan-prior/fpwp01.test.ts + validate_bundles.py OK (가상 픽스처; 실측 및 D-MOMENT 견본 대기)
+FR-FP-03,AI 인식 프로필 내보내기,FPWP01,TC-FP-03;TC-FP-04;TC-FP-14,G-FP1,offline_verified,tests/fan-prior/fpwp01.test.ts + validate_bundles.py OK (가상 픽스처; 실측 및 D-MOMENT 견본 대기)
+FR-FP-04,AI가 추정한 팬 값의 별도 실행,FPWP02,TC-FP-06;TC-FP-07,G-FP2,planned,
+FR-FP-05,세 흔들림과 폭,FPWP02,TC-FP-08,G-FP2,planned,
+FR-FP-06,출처 지도,FPWP03,TC-FP-09,G-FP3,planned,
+FR-FP-07,가설 사전 등록,FPWP04,TC-FP-10,G-FP4,planned,
+FR-FP-08,묶음 쓰기와 내보내기 원장,FPWP04,TC-FP-11,G-FP4,planned,
+FR-FP-09,다시 측정한 프로필 내보내기,FPWP04,TC-FP-12,G-FP4,planned,
+FR-FP-10,언어별 표기 목록,FPWP05,TC-FP-15;TC-FP-16,G-FP5,planned,
+FR-FP-11,응용 가설 HP11~HP13 사전 등록,FPWP05,TC-FP-17,G-FP5,planned,

@@ -1,0 +1,164 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "enum": [
+        "KPL2-1"
+      ]
+    },
+    "study": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planSHA": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "origin": {
+      "enum": [
+        "synthetic",
+        "replay",
+        "live"
+      ]
+    },
+    "audience": {
+      "enum": [
+        "public",
+        "client",
+        "audit",
+        "medical_private"
+      ]
+    },
+    "metric": {
+      "enum": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10",
+        "A11",
+        "A12",
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "M01"
+      ]
+    },
+    "cell": {
+      "type": "string",
+      "minLength": 1
+    },
+    "planned": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "valid": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unknown": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "ineligible": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "success": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "estimate": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "fraction",
+        "hours"
+      ]
+    },
+    "interval": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "decision": {
+      "enum": [
+        "HOLD",
+        "DESCRIPTIVE",
+        "COMPARABLE",
+        "RANK_ELIGIBLE"
+      ]
+    },
+    "reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "required": [
+    "version",
+    "study",
+    "planSHA",
+    "revision",
+    "origin",
+    "audience",
+    "metric",
+    "cell",
+    "planned",
+    "valid",
+    "unknown",
+    "ineligible",
+    "success",
+    "failed",
+    "estimate",
+    "unit",
+    "interval",
+    "evidence",
+    "decision",
+    "reasons"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

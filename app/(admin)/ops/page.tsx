@@ -13,6 +13,7 @@ import {
   ObservationServiceStat,
 } from '@/lib/jeongdap';
 import { ShieldCheck, Lock, AlertOctagon, Database, Eye } from 'lucide-react';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 export const metadata: Metadata = {
   title: '운영 콘솔 (/ops) — 모두의 정답노트',
@@ -48,6 +49,8 @@ export default function OpsConsolePage() {
   });
 
   return (
+    <>
+    <OpsSubNav />
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
       <div className="space-y-3 border-b border-slate-200 pb-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-navy-900 text-gold-400 text-xs font-semibold">
@@ -145,5 +148,6 @@ export default function OpsConsolePage() {
         </ul>
       </section>
     </div>
+    </>
   );
 }

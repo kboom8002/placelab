@@ -40,6 +40,7 @@ export async function POST(req: NextRequest) {
     const preferAsync =
       (req.headers.get('prefer') ?? '').toLowerCase().includes('respond-async') ||
       req.nextUrl.searchParams.get('mode') === 'async';
+    const requireRealEvidence = req.headers.get('x-kpl-strict-evidence') === '1';
     const idempotencyKey = req.headers.get('idempotency-key') ?? undefined;
 
     const result = await executeServiceProbe(
@@ -52,6 +53,7 @@ export async function POST(req: NextRequest) {
         contractVersion,
         idempotencyKey,
         asyncMode: preferAsync,
+        requireRealEvidence,
         store: createSupabaseServiceProbeStore(),
       }
     );

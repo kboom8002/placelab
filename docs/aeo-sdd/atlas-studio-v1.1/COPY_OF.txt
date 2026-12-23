@@ -1,0 +1,5 @@
+이 폴더의 ADAPTER.md는 사본이다. 고치지 않는다.
+정본: bsw/docs/aeo-sdd/atlas-studio-shared-v1.1/adapters/kplacelab/ADAPTER.md
+릴리스: atlas-studio-sdd-1.1.0-draft (2026-12-21, 제안판)
+sha256: c2414c9d46c8d4222eb36be8c87b4aa8dd10251e6c60585d280f1bc18da6cbed
+공동 계약 전체: bsw/docs/aeo-sdd/atlas-studio-shared-v1.1/README.md

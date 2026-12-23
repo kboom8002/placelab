@@ -80,6 +80,13 @@ export default function CanonicalManagementPage() {
 
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto mb-6 bg-amber-100 border border-amber-300 rounded-2xl p-3 text-xs text-amber-950">
+        <strong>시연 전용 견본 (SYNTHETIC · 클린보틀):</strong> 시점별 정본·철회·이중 블라인드 판독 원장은{' '}
+        <Link href="/kbrandlab/v2?tab=evidence" className="underline font-bold">
+          KPlaceLab 2.0 근거·판독 워크벤치
+        </Link>
+        에서 관리합니다.
+      </div>
       <div className="max-w-7xl mx-auto space-y-8">
         {/* 상단 헤더 */}
         <div className="flex items-center justify-between">

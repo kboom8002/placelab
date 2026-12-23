@@ -1,0 +1,38 @@
+{
+  "bundle_kind": "note_text",
+  "header": {
+    "bundle_id": "b-20261220-0001",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-13T00:00:00+09:00",
+    "occurred_to": "2026-12-19T23:59:59+09:00",
+    "available_at": "2026-12-20T03:00:00+09:00",
+    "payload_sha256": "0314f42424e9c85b2c2bf0a8843eea3ce62a42a0264fd6e894468360b26d6cb9",
+    "produced_by": "dmoment",
+    "data_origin": "measured",
+    "measurement_condition": null,
+    "population_version": null,
+    "pseudonym_key_version": "pk-v1",
+    "contains_personal_data": true,
+    "consent_scope": [
+      "service",
+      "note"
+    ],
+    "age_filter": "all",
+    "min_cell_n": null
+  },
+  "payload": {
+    "notes": [
+      {
+        "subject_key": "pk_3f9a1c0b7d2e4a65",
+        "note_ref": "n-001",
+        "scene_id": "scene-demo-001",
+        "lang": "ko",
+        "text": "손 인사 컷이 제일 좋았다.",
+        "written_at": "2026-12-10T09:00:00+09:00",
+        "opt_in_at": "2026-12-15T09:00:00+09:00"
+      }
+    ]
+  }
+}

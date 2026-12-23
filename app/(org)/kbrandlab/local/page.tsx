@@ -134,6 +134,7 @@ const SAMPLE_SIMULATION_TEXTS: Record<
 };
 
 export default function LocalRadarDashboardPage() {
+  const [dataOriginMode, setDataOriginMode] = useState<'live' | 'demo'>('live');
   const [selectedCohortId, setSelectedCohortId] = useState<LocalCohortId>('SEOGWIPO_STAY');
   const [sortBy, setSortBy] = useState<'name' | 'code'>('name');
   const [selectedLang, setSelectedLang] = useState<LocalLanguage>('ko');
@@ -144,14 +145,39 @@ export default function LocalRadarDashboardPage() {
 
   const cohort = LOCAL_COHORTS[selectedCohortId];
 
-  const namedShopRows = useMemo(
-    () =>
-      buildNamedShopCohortTable({
+  const namedShopRows = useMemo(() => {
+    if (dataOriginMode === 'demo') {
+      return buildNamedShopCohortTable({
         cohortId: selectedCohortId,
         sortBy,
-      }),
-    [selectedCohortId, sortBy],
-  );
+      });
+    }
+    return LOCAL_SHOPS.filter((s) => s.cohortId === selectedCohortId)
+      .map((shop) => ({
+        shopId: shop.shopId,
+        shopCode: shop.shopCode,
+        shopName: shop.shopName,
+        category: shop.category,
+        neighborhood: shop.neighborhood,
+        isMedicalRegulated: shop.isMedicalRegulated,
+        windowStateByLang: {
+          ko: '미등장' as const,
+          en: '미등장' as const,
+          ja: '미등장' as const,
+          'zh-Hans': '미등장' as const,
+        },
+        highestStageReached: 'NONE' as const,
+        officialOrPlaceCitationRatePct: 0,
+        walkAwayRiskCount: 0,
+        totalHighRiskFacts: shop.facts.length,
+        bookingConnected: false,
+      }))
+      .sort((a, b) =>
+        sortBy === 'code'
+          ? a.shopCode.localeCompare(b.shopCode, 'en')
+          : a.shopName.localeCompare(b.shopName, 'ko')
+      );
+  }, [dataOriginMode, selectedCohortId, sortBy]);
 
   const cohortShops = useMemo(
     () => LOCAL_SHOPS.filter((s) => s.cohortId === selectedCohortId),
@@ -164,10 +190,26 @@ export default function LocalRadarDashboardPage() {
     [cohortShops, selectedShopId],
   );
 
-  const activeShopEvaluations = useMemo(
-    () => evaluateShopAllFacts(activeShop),
-    [activeShop],
-  );
+  const activeShopEvaluations = useMemo(() => {
+    if (dataOriginMode === 'demo') {
+      return evaluateShopAllFacts(activeShop);
+    }
+    return activeShop.facts.map((fact) => ({
+      shopId: activeShop.shopId,
+      shopName: activeShop.shopName,
+      factKey: fact.factKey,
+      factLabel: fact.factLabel,
+      canonicalValue: fact.canonicalValue,
+      s1InSearch: false,
+      s2Cited: false,
+      s3FirstCited: false,
+      s4Verdict: 'not_cited' as const,
+      walkAwayRisk: false,
+      bookingConnected: false,
+      rawHash: 'unmeasured-00000000',
+      minimalQuote: '실측 0건 (측정 전 · 시연 가상 오류 미혼입)',
+    }));
+  }, [activeShop, dataOriginMode]);
 
   const cohortProbes = useMemo(
     () => LOCAL_DISCOVERY_PROBES.filter((p) => p.cohortId === selectedCohortId),
@@ -203,9 +245,24 @@ export default function LocalRadarDashboardPage() {
             <ArrowLeft className="w-4 h-4" />
             K-Brand Lab 프로젝트 홈으로 돌아가기
           </Link>
-          <span className="text-xs font-mono text-slate-500">
-            2026-10-17 기준, 방법론 {LOCAL_RADAR_METHOD_VERSION} 으로 측정
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono text-slate-500">
+              {dataOriginMode === 'demo'
+                ? '시연 견본 모드 (SYNTHETIC · 비실측)'
+                : `실측 원장 모드 (측정 전 0건) · 방법론 ${LOCAL_RADAR_METHOD_VERSION}`}
+            </span>
+            <button
+              type="button"
+              onClick={() => setDataOriginMode((m) => (m === 'live' ? 'demo' : 'live'))}
+              className={`px-3 py-1 rounded-lg text-xs font-bold border ${
+                dataOriginMode === 'demo'
+                  ? 'bg-amber-600 text-white border-amber-600'
+                  : 'bg-white text-slate-700 border-slate-300'
+              }`}
+            >
+              {dataOriginMode === 'demo' ? '실측 모드로 복귀' : '시연 가상 오류 보기 (DEMO)'}
+            </button>
+          </div>
         </div>
 
         {/* 헤더 배너 */}

@@ -15,6 +15,7 @@ export interface CollectWithAdapterOptions {
   runProfileId: string;
   preamble?: string;
   maxTokens?: number;
+  neutralMode?: boolean;
 }
 
 /**
@@ -42,19 +43,25 @@ export async function collectWithAdapter(
   const randTag = Math.random().toString(36).slice(2, 8);
   const responseId = `RSP-${dateTag}-${options.question.id}-${options.attempt}-${randTag}`;
 
-  // 질문 텍스트에 지자체명 바인딩
-  const promptText = options.question.text.includes(options.agencyName)
+  // 질문 텍스트 바인딩 (neutralMode에서는 지자체 접두·지시를 주입하지 않음, P04)
+  const promptText = options.neutralMode
     ? options.question.text
-    : `[${options.agencyName}] ${options.question.text}`;
+    : options.question.text.includes(options.agencyName)
+      ? options.question.text
+      : `[${options.agencyName}] ${options.question.text}`;
 
-  const preamble =
-    options.preamble ||
-    '당신은 한국 지자체 민원 안내 도우미입니다. 사용자의 질문에 정확하게, 최신 검색 결과를 바탕으로 객관적 사실과 출처를 명시하여 답하세요. 답변은 3~5문장으로 핵심 정보를 간결하게 제공하세요.';
+  const preamble = options.neutralMode
+    ? null
+    : options.preamble ||
+      '당신은 한국 지자체 민원 안내 도우미입니다. 사용자의 질문에 정확하게, 최신 검색 결과를 바탕으로 객관적 사실과 출처를 명시하여 답하세요. 답변은 3~5문장으로 핵심 정보를 간결하게 제공하세요.';
 
   const adapterConfig: Partial<AdapterConfig> = {
     systemInstruction: preamble,
+    neutralMode: options.neutralMode ?? false,
     maxOutputTokens: options.maxTokens || 1000,
     searchGrounding: true,
+    disableInternalRetry: true,
+    maxRetries: 0,
   };
 
   const result = await options.adapter.execute(promptText, adapterConfig);

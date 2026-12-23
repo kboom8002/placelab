@@ -117,10 +117,10 @@ export default function MapsStudioStorefrontPage() {
                 고객사 워크스페이스 열기 (/workspace)
               </Link>
               <Link
-                href="/kbrandlab/local"
+                href="/local-radar"
                 className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
-                로컬레이다 상권 스캔 (/kbrandlab/local)
+                로컬레이다 공개 체험 (/local-radar)
               </Link>
               <Link
                 href="/ops/maps"

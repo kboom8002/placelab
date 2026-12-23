@@ -105,4 +105,32 @@ ${ctx.topThemes?.map((t, idx) => `
 *주의: AI의 언급·추천 수치는 외부 AI 검색 환경에서의 관찰 결과(L1)이며, 제품의 품질 인증이나 미래 매출 증가를 보장하지 않습니다 (INV-03, INV-11).*
 `;
   }
+
+  /**
+   * KPlaceLab 2.0 (P08): K-STAR / K-BEAUTY / K-PLACE 단일 스냅샷 기반 수직 납품·데스크 인계 렌더러
+   */
+  static renderKpl2HandoverMarkdown(params: {
+    studyId: string;
+    vertical: 'A_STAR' | 'B_BEAUTY' | 'C_PLACE' | 'M_MEDICAL';
+    decision: 'HOLD' | 'DESCRIPTIVE' | 'COMPARABLE' | 'RANK_ELIGIBLE';
+    holdReasons: string[];
+    planned: number;
+    valid: number;
+    packetsSummary: Array<{ metric: string; cell: string; estimate: number | null; interval: [number, number] | null }>;
+  }): string {
+    const lines = params.packetsSummary.map(
+      (p) =>
+        `| ${p.metric} | ${p.cell} | ${p.estimate === null ? 'null' : p.estimate} | ${
+          p.interval ? `[${p.interval[0]}, ${p.interval[1]}]` : 'null'
+        } |`
+    );
+    return `# [KPL2] ${params.studyId} (${params.vertical}) 인계 요약
+- **공표 상태**: ${params.decision} (사유: ${params.holdReasons.join(', ') || '없음'})
+- **계획 / 유효**: ${params.planned} / ${params.valid}
+
+| 지표 | 셀 | 추정치 | 95% 구간 |
+|---|---|---|---|
+${lines.join('\n')}
+`;
+  }
 }

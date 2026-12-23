@@ -125,7 +125,12 @@ export async function testE2EGoldenScenarios() {
     'G-1: 12문항 × 3회차 군집 부트스트랩 최소 셀 크기 게이트 미통과'
   );
   assert(
-    ci.lower <= ci.point && ci.point <= ci.upper && ci.point > 0.5,
+    ci.point !== null &&
+      ci.lower !== null &&
+      ci.upper !== null &&
+      ci.lower <= ci.point &&
+      ci.point <= ci.upper &&
+      ci.point > 0.5,
     `G-1: 군집 부트스트랩 95% CI 범위 이상 (${ci.lower} ~ ${ci.point} ~ ${ci.upper})`
   );
 

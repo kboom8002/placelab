@@ -1,0 +1,30 @@
+{
+  "study": "kpl2-a-star-pre-pilot",
+  "revision": "r1-offline-verified",
+  "technical": "BLOCKED",
+  "publication": "HOLD",
+  "blockers": [
+    "NO_LIVE_EVIDENCE",
+    "NO_LIVE_API_APPROVAL",
+    "BSW_LIVE_CROSS_REPO_ROUNDTRIP_PENDING",
+    "A01_DESK_HUMAN_SIGNOFF_PENDING"
+  ],
+  "sourceHash": "f16d05ec6b29248d2c61adb1e9263f78e4f7bace1b955014a2d17872cfe4064d",
+  "modelVersions": [],
+  "planned": 8,
+  "attempts": 0,
+  "accepted": 0,
+  "coverageByLayer": [],
+  "unknown": null,
+  "precision": null,
+  "recall": null,
+  "sensitivity": [],
+  "cost": 0,
+  "artifacts": [
+    "lib/kplacelab2/verticals/star.ts",
+    "lib/kplacelab2/dav1-exchange.ts",
+    "tests/kplacelab2/dav1-golden-g01-16.test.ts"
+  ],
+  "dmnReviewer": null,
+  "deskReviewer": null
+}

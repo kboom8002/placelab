@@ -1,0 +1,83 @@
+{
+  "bundle_kind": "question_ai_perception",
+  "header": {
+    "bundle_id": "b-20261220-0001",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-13T00:00:00+09:00",
+    "occurred_to": "2026-12-19T23:59:59+09:00",
+    "available_at": "2026-12-20T03:00:00+09:00",
+    "payload_sha256": "df67bd0a25eb796e35988dcd43300261d84bbb404f890b2e479a0cb31e39f2c5",
+    "produced_by": "kplacelab",
+    "data_origin": "measured",
+    "measurement_condition": {
+      "model": "example-model-a",
+      "model_family": "family-a",
+      "language": "ja",
+      "prompt_version": "fp-q-0.1",
+      "search_enabled": true,
+      "observed_at": "2026-12-19T10:00:00+09:00"
+    },
+    "population_version": null,
+    "pseudonym_key_version": null,
+    "contains_personal_data": false,
+    "consent_scope": [
+      "none"
+    ],
+    "age_filter": "not_applicable",
+    "min_cell_n": null
+  },
+  "payload": {
+    "questions": [
+      {
+        "question_id": "q-0001",
+        "text": "가상 그룹 루미엘의 도쿄 팬미팅은 언제인가",
+        "lang": "ja",
+        "kind": "official",
+        "entity_id": "ent-lumiel",
+        "frequency": 12,
+        "source": "kplacelab_probe"
+      }
+    ],
+    "perception_profiles": [
+      {
+        "entity_id": "ent-lumiel",
+        "entity_type": "group",
+        "lang": "ja",
+        "model": "example-model-a",
+        "observed_at": "2026-12-19T10:00:00+09:00",
+        "n_responses": 24,
+        "verdict6": {
+          "correct": 15,
+          "outdated": 4,
+          "honest_unknown": 5
+        },
+        "stability": "stable",
+        "attributes": [
+          {
+            "key": "image.bright",
+            "value": null,
+            "support_n": 9
+          }
+        ]
+      }
+    ],
+    "ai_fan_prior": [
+      {
+        "target_population": {
+          "country": "JP",
+          "lang": "ja",
+          "segment_key": "MG-04"
+        },
+        "dimension_id": "information_search_depth",
+        "estimate": 0.71,
+        "spread": 0.22,
+        "model_family": "family-a",
+        "n_draws": 30,
+        "prompt_version": "fp-prior-0.1",
+        "data_origin": "simulated"
+      }
+    ]
+  }
+}

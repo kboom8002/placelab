@@ -1,24 +1,27 @@
 // lib/kbrandlab/measurement/slot-manager.ts
-// K-Brand Lab 슬롯·시도 분리 및 비용 한도 통제 엔진 (§8.4, §8.9, NFR-05, INV-09, AC-16, AC-28)
+// K-Brand Lab 슬롯·시도 분리 및 비용 한도 통제 엔진 (§8.4, §8.9, NFR-05, INV-09, AC-16, AC-28, P03, P04)
 
 import { ProviderAdapter } from '../adapters/types';
-import { CaptureStatus, ResponseSemantic } from '../types';
+import { CaptureStatus } from '../types';
+import { isSupportedLanguage } from '../../kplacelab2/language-registry';
 
 export interface SlotPlanConfig {
   runId: string;
   probeIds: string[];
-  languages: ('ko' | 'en')[];
-  providers: { provider: 'openai' | 'gemini'; model: string; searchGrounding: boolean }[];
+  languages: string[];
+  providers: { provider: string; model: string; searchGrounding: boolean }[];
   reps: number;
   timepoint: string;
   budgetLimitUsd: number;
+  retryDelayMs?: number;
+  pricingCeilingPerCallUsd?: number;
 }
 
 export interface SlotExecutionState {
   slotId: string;
   runId: string;
   probeId: string;
-  language: 'ko' | 'en';
+  language: string;
   provider: string;
   model: string;
   searchGrounding: boolean;
@@ -26,6 +29,7 @@ export interface SlotExecutionState {
   captureStatus: CaptureStatus;
   started: boolean;
   attemptsCount: number;
+  unattemptedReason?: string;
   finalAttempt?: {
     attemptNumber: number;
     rawResponse: string;
@@ -37,12 +41,26 @@ export interface SlotExecutionState {
   };
 }
 
+function isTransientRetryableError(errorCode?: string): boolean {
+  if (!errorCode) return false;
+  const code = errorCode.trim();
+  if (code === '429' || code === 'empty_output' || code === 'ETIMEDOUT') return true;
+  const num = Number(code);
+  return Number.isFinite(num) && num >= 500 && num < 600;
+}
+
 export class SlotManager {
   /**
-   * 측정 계획으로부터 모든 논리적 관찰 슬롯 생성 (§8.4)
+   * 측정 계획으로부터 모든 논리적 관찰 슬롯 생성 (§8.4, P04 다국어 레지스트리 지원)
    * 계획 슬롯 수 = 질문 수 × 언어 수 × 환경 수 × 반복 수
    */
   static generateSlots(config: SlotPlanConfig): SlotExecutionState[] {
+    for (const lang of config.languages) {
+      if (!isSupportedLanguage(lang)) {
+        throw new Error(`지원하지 않는 언어 코드입니다: ${lang} (P04)`);
+      }
+    }
+
     const slots: SlotExecutionState[] = [];
     let seq = 1;
 
@@ -72,39 +90,42 @@ export class SlotManager {
   }
 
   /**
-   * 단일 슬롯 실행 (최대 2회 자동 재시도, 거절/미언급은 성공으로 처리하여 재시도 금지, AC-17)
+   * 단일 슬롯 실행 (429/5xx 최대 2회 자동 재시도, 거절/미언급은 성공으로 처리하여 재시도 금지, AC-17 · P03)
    */
   static async executeSlot(
     slot: SlotExecutionState,
     prompt: string,
     adapter: ProviderAdapter,
-    costTracker: { currentSpendUsd: number; budgetLimitUsd: number; addCost: (c: number) => void }
+    costTracker: { currentSpendUsd: number; budgetLimitUsd: number; addCost: (c: number) => void },
+    options?: { retryDelayMs?: number; estimatedCallCostUsd?: number; neutralMode?: boolean }
   ): Promise<SlotExecutionState> {
     const MAX_RETRIES = 2;
+    const retryDelayMs = options?.retryDelayMs ?? 1000;
+    const estimatedCost = options?.estimatedCallCostUsd ?? 0.0001;
     slot.started = true;
 
     for (let attemptNum = 1; attemptNum <= 1 + MAX_RETRIES; attemptNum++) {
-      // 비용 한도 도달 확인 (AC-28, NFR-05)
-      const estimatedCost = 0.0001; // 안전 마진
+      // 비용 한도 도달 확인 (AC-28, NFR-05, P03)
       if (costTracker.currentSpendUsd + estimatedCost > costTracker.budgetLimitUsd) {
         slot.captureStatus = 'cancelled';
+        slot.unattemptedReason = 'budget_exhausted';
         return slot;
       }
 
       slot.attemptsCount++;
-      // K04: 재시도 책임은 SlotManager 단일 주체가 가지며 어댑터 내부 중복 재시도를 비활성화한다
+      // K04 · P03: 재시도 책임은 SlotManager 단일 주체가 가지며 어댑터 내부 중복 재시도를 비활성화한다
       const result = await adapter.execute(prompt, {
         model: slot.model,
         searchGrounding: slot.searchGrounding,
         disableInternalRetry: true,
         maxRetries: 0,
-      } as Parameters<ProviderAdapter['execute']>[1]);
+        neutralMode: options?.neutralMode,
+      });
 
       costTracker.addCost(result.costUsd);
 
-      if (result.errorCode || result.rawResponse.trim() === '') {
+      if (result.errorCode || (!result.refused && result.rawResponse.trim() === '')) {
         const effectiveError = result.errorCode ?? 'empty_output';
-        // 일시적 오류(500, 429 등) 또는 빈 출력일 때 한도 내 재시도 후 미수집(technical_failed) 처리
         slot.finalAttempt = {
           attemptNumber: attemptNum,
           rawResponse: '',
@@ -115,17 +136,21 @@ export class SlotManager {
           errorCode: effectiveError,
         };
 
-        if (attemptNum <= MAX_RETRIES) {
-          await new Promise((r) => setTimeout(r, 1000 * attemptNum));
+        if (isTransientRetryableError(effectiveError) && attemptNum <= MAX_RETRIES) {
+          if (retryDelayMs > 0) {
+            await new Promise((r) => setTimeout(r, retryDelayMs * attemptNum));
+          }
           continue;
         } else {
           slot.captureStatus = 'technical_failed';
+          slot.unattemptedReason = effectiveError;
           return slot;
         }
       }
 
-      // 정상 수집 성공 (답변이 불만족스럽거나 브랜드가 없어도 재시도 금지! AC-17)
+      // 정상 수집 성공 (정상 거절 또는 브랜드 미언급이라도 재시도 금지! AC-17 · QA-07)
       slot.captureStatus = 'captured';
+      slot.unattemptedReason = undefined;
       slot.finalAttempt = {
         attemptNumber: attemptNum,
         rawResponse: result.rawResponse,

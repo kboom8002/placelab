@@ -832,6 +832,8 @@ export interface ExecuteServiceProbeOptions {
   contractVersion?: 'v1' | 'v1.1';
   idempotencyKey?: string;
   asyncMode?: boolean;
+  /** P03: true 이면 외부 실측 증거 없이 동기 접수로 completed 를 반환하지 않고 queued 를 유지한다 */
+  requireRealEvidence?: boolean;
   store?: ServiceProbeStore;
   customPanels?: ReadonlyMap<string, FrozenPanelRecord>;
   allowOfflineMemoryStore?: boolean;
@@ -953,8 +955,8 @@ export async function executeServiceProbe(
     };
   }
 
-  // 미해결 참조 패널이거나 비동기 대기 모드면 완료(completed)를 위장하지 않고 queued 반환 (K02·K03)
-  if (!panelResolution.resolved || options?.asyncMode) {
+  // 미해결 참조 패널이거나 비동기 대기 모드 또는 엄격 증거 대기 모드면 완료(completed)를 위장하지 않고 queued 반환 (K02·K03·P03)
+  if (!panelResolution.resolved || options?.asyncMode || options?.requireRealEvidence) {
     if (!panelResolution.resolved) {
       await store.finalizeProbeJob({
         probeId: accepted.probeId,

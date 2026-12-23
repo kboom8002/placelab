@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { PromotionQueueItem, PromotionCandidate } from '@/lib/types/citizen-report';
 import { REPORT_SYNDROME_LABELS } from '@/lib/types/citizen-report';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 export default function AdminPromotionsPage() {
   const [queue, setQueue] = useState<PromotionQueueItem[]>([]);
@@ -99,6 +100,8 @@ export default function AdminPromotionsPage() {
   };
 
   return (
+    <>
+    <OpsSubNav />
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
       {/* 헤더 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -313,5 +316,6 @@ export default function AdminPromotionsPage() {
         )}
       </div>
     </div>
+    </>
   );
 }

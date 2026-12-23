@@ -165,3 +165,38 @@ export function evaluateShopAllFacts(shop: LocalShop): LocalFactEvaluation[] {
     });
   });
 }
+
+/**
+ * P01 시연/실측 분리 판정기:
+ * - mode === 'live' 이고 실DB 관측이 0건이면 가상 오류(구버전 블로그)를 생성하지 않고 미측정(unverifiable/not_cited, walkAwayRisk=false)으로 반환한다.
+ * - mode === 'demo' 인 경우에만 기존 시연 미리보기 판정을 반환한다.
+ */
+export function evaluateShopAllFactsForMode(
+  shop: LocalShop,
+  options: {
+    mode: 'live' | 'demo';
+    dbEvaluations?: readonly LocalFactEvaluation[];
+  }
+): LocalFactEvaluation[] {
+  if (options.mode === 'demo') {
+    return evaluateShopAllFacts(shop);
+  }
+  if (options.dbEvaluations && options.dbEvaluations.length > 0) {
+    return [...options.dbEvaluations];
+  }
+  return shop.facts.map((fact) => ({
+    shopId: shop.shopId,
+    shopName: shop.shopName,
+    factKey: fact.factKey,
+    factLabel: fact.factLabel,
+    canonicalValue: fact.canonicalValue,
+    s1InSearch: false,
+    s2Cited: false,
+    s3FirstCited: false,
+    s4Verdict: 'not_cited',
+    walkAwayRisk: false,
+    bookingConnected: false,
+    rawHash: 'unmeasured-00000000',
+    minimalQuote: '실측 관측 전 (미측정)',
+  }));
+}

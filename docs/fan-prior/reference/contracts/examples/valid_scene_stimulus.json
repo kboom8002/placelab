@@ -1,0 +1,69 @@
+{
+  "bundle_kind": "scene_stimulus",
+  "header": {
+    "bundle_id": "b-20261220-0002",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-20T00:00:00+09:00",
+    "occurred_to": "2026-12-20T00:00:00+09:00",
+    "available_at": "2026-12-20T09:00:00+09:00",
+    "payload_sha256": "2118f56d9b1f23f8b04b168a7432b7e185a839b594520f17926d1b2662ced8a2",
+    "produced_by": "dmoment",
+    "data_origin": "computed",
+    "measurement_condition": null,
+    "population_version": null,
+    "pseudonym_key_version": null,
+    "contains_personal_data": false,
+    "consent_scope": [
+      "none"
+    ],
+    "age_filter": "not_applicable",
+    "min_cell_n": null
+  },
+  "payload": {
+    "scenes": [
+      {
+        "scene_id": "scene-demo-002",
+        "entity_ids": [
+          "ent-lumiel"
+        ],
+        "caption": {
+          "ko": "가상 그룹 루미엘 공항 출국",
+          "en": "Virtual group Lumiel at the airport"
+        },
+        "publish_planned_at": "2026-12-20T21:00:00+09:00",
+        "published_at": null,
+        "has_minor_artist": false,
+        "cuts": [
+          {
+            "cut_id": "cut-01",
+            "order": 0,
+            "image_ref": null,
+            "ai_vibe_l1": {
+              "calm": 0.3,
+              "bright": 0.6
+            },
+            "tags": [
+              "airport",
+              "full_body"
+            ]
+          },
+          {
+            "cut_id": "cut-07",
+            "order": 1,
+            "image_ref": null,
+            "ai_vibe_l1": {
+              "calm": 0.1,
+              "bright": 0.8
+            },
+            "tags": [
+              "airport",
+              "wave"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

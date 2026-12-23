@@ -1,0 +1,35 @@
+{
+  "bundle_kind": "behavior_rows",
+  "header": {
+    "bundle_id": "b-20261220-0001",
+    "project_id": "dmoment-persona-loop",
+    "schema_version": "0.1",
+    "object_version": 1,
+    "occurred_from": "2026-12-13T00:00:00+09:00",
+    "occurred_to": "2026-12-19T23:59:59+09:00",
+    "available_at": "2026-12-20T03:00:00+09:00",
+    "payload_sha256": "398d341b0f31500b5cb3f129679133bd6100dff3c29d0422417f4a5454ef87b3",
+    "produced_by": "dmoment",
+    "data_origin": "measured",
+    "measurement_condition": null,
+    "population_version": null,
+    "pseudonym_key_version": "pk-v1",
+    "contains_personal_data": true,
+    "consent_scope": [
+      "service"
+    ],
+    "age_filter": "all",
+    "min_cell_n": null
+  },
+  "payload": {
+    "rows": [
+      {
+        "subject_key": "pk_3f9a1c0b7d2e4a65",
+        "email": "fan@example.com",
+        "event": "view",
+        "ts": "2026-12-18T21:03:11+09:00",
+        "age_band": "adult"
+      }
+    ]
+  }
+}

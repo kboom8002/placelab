@@ -16,6 +16,7 @@ import {
   Clock,
 } from 'lucide-react';
 import clsx from 'clsx';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 
 // 전국 226개 기초지자체 + 2개 행정시(제주시·서귀포시) 대표 목록
 const ALL_UNITS = [
@@ -143,6 +144,7 @@ export default function MeasurePage() {
 
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-[#0a1628] font-sans">
+      <OpsSubNav />
       <div className="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
         
         <header className="mb-10">

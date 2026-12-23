@@ -1,0 +1,7 @@
+id,requirement,work_pack,tests,gate,status,evidence
+FR-FP-12,팬 질문을 BSW 필지로 받기(FR-FP-01 대체),FPWP06,TC-FP-18,G-FP6,planned,
+FR-FP-13,AI 인식 프로필의 순위 회차 재사용,FPWP06,TC-FP-19;TC-FP-20,G-FP6,planned,
+FR-FP-14,AI 추정 팬 값의 차단,FPWP06,TC-FP-21,G-FP6,planned,
+FR-FP-15,페르소나 구조를 만들지 않음,FPWP06,TC-FP-22,G-FP6,planned,
+FR-FP-16,신인 사다리 L0~L5 지표,FPWP06,TC-FP-23,G-FP6,planned,
+FR-FP-01,D-MOMENT 팬 질문 반입과 합치기,FPWP01,TC-FP-01;TC-FP-02,G-FP1,superseded,v0.2 FR-FP-12로 대체

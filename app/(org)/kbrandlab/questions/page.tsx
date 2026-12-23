@@ -132,6 +132,16 @@ export default function QuestionsMapPage() {
 
   return (
     <div className="min-h-screen bg-[#f8f7f4] text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
+      {/* 상단 네비게이션 */}
+      <div className="max-w-7xl mx-auto mb-6 bg-amber-100 border border-amber-300 rounded-2xl p-3 text-xs text-amber-950 flex items-center justify-between gap-2">
+        <span>
+          <strong>시연 전용 견본 (SYNTHETIC · 클린보틀):</strong> 실제 연구용 CSV·BSW 원천 관리는{' '}
+          <Link href="/kbrandlab/v2?tab=atlas" className="underline font-bold">
+            KPlaceLab 2.0 질문 아틀라스
+          </Link>
+          에서 수행합니다.
+        </span>
+      </div>
       <div className="max-w-7xl mx-auto space-y-8">
         {/* 상단 네비게이션 */}
         <div className="flex items-center justify-between">

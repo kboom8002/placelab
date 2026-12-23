@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 import {
   ShieldCheck,
   FileText,
@@ -64,6 +65,8 @@ export default function ReviewerWorkspacePage() {
   };
 
   return (
+    <>
+    <OpsSubNav />
     <div className="min-h-screen bg-[#f8f7f4] text-slate-900 py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         {/* 상단 네비게이션 */}
@@ -243,5 +246,6 @@ export default function ReviewerWorkspacePage() {
         )}
       </div>
     </div>
+    </>
   );
 }

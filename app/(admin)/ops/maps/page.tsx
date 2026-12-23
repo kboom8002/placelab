@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { OpsSubNav } from '@/components/ops/OpsSubNav';
 import {
   buildMapsWorkspaceSnapshot,
   detectModelUpdate,
@@ -73,6 +74,7 @@ export default function MapsAdminConsolePage() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
+      <OpsSubNav />
       <header className="border-b border-slate-200 bg-slate-900 text-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <div>

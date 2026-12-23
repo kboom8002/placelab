@@ -100,6 +100,9 @@ export function translateBswNaturalSlotsToProbeRequests(
     }>
   >();
 
+  const seenSlotIds = new Set<string>();
+  const seenLogicalTuples = new Set<string>();
+
   input.slots.forEach((slot, idx) => {
     if (slot.track !== 'natural') {
       throw new WireTranslationError(
@@ -119,8 +122,26 @@ export function translateBswNaturalSlotsToProbeRequests(
     const model = (slot.model ?? cleanModels[0]).trim();
     const surfaceId = (slot.surfaceId ?? 'api_websearch').trim();
     const rep = slot.rep ?? 1;
+    const market = (slot.market ?? 'KR').trim();
     const resolvedSlotId =
       slot.slotId?.trim() || `bsw-slot-${idx + 1}-${sha256Hex(cleanQuestion).slice(0, 8)}`;
+
+    if (slot.slotId?.trim()) {
+      if (seenSlotIds.has(resolvedSlotId)) {
+        throw new WireTranslationError(
+          `중복된 슬롯 ID(${resolvedSlotId})가 전송되었습니다 (P02 · QA-04)`
+        );
+      }
+      seenSlotIds.add(resolvedSlotId);
+    }
+
+    const tupleKey = `${slot.panel}::${sha256Hex(cleanQuestion)}::${lang}::${market}::${surfaceId}::${model}::${rep}`;
+    if (seenLogicalTuples.has(tupleKey)) {
+      throw new WireTranslationError(
+        `동일 계획 조합(${tupleKey})을 다른 슬롯 번호로 중복 전송할 수 없습니다 (P02 · QA-04)`
+      );
+    }
+    seenLogicalTuples.add(tupleKey);
 
     const groupKey = `${lang}::${surfaceId}::${model}`;
     const list = grouped.get(groupKey) ?? [];
